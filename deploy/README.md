@@ -61,11 +61,15 @@ Useful commands:
 uv run ruff check .
 uv run ruff format .
 uv run ty check --fix
+uv run pytest
+uv run pytest --cov --cov-report=term-missing
 uv run alembic revision --autogenerate -m "describe change"
 uv run alembic upgrade head
 ```
 
-There are no automated tests yet; verify changes with a manual bot/API smoke test.
+Run the test suite with `uv run pytest`. The coverage gate (80%) is enforced with
+`uv run pytest --cov --cov-report=term-missing`; tests use a temporary SQLite
+database and do not require a real `.env`.
 
 ## Configuration
 
@@ -214,7 +218,7 @@ The workflow pushes to `ghcr.io/nar1nari/sylvie-discord-bot:<sha>`. Either:
 
 Every push to `main` runs:
 
-1. Lint, format check, and typecheck.
+1. Lint, format check, typecheck, and tests (`pytest --cov`, 80% gate).
 2. Docker image build and push to GHCR tagged with `github.sha`.
 3. SSH deploy to the VPS:
    - pull the new image;
@@ -310,6 +314,7 @@ will fail.
 │   └── locales.yaml          # User-facing strings
 ├── compose.yml               # Production Compose stack
 ├── Dockerfile                # Multi-stage production image
+├── tests/                    # pytest suite
 └── pyproject.toml
 ```
 

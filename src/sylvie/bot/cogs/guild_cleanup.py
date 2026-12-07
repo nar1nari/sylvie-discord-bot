@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import logging
+from collections.abc import Iterable
 from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING
 
@@ -18,6 +19,28 @@ log = logging.getLogger(__name__)
 
 GRACE_PERIOD = timedelta(days=7)
 PURGE_INTERVAL_HOURS = 1
+
+
+def classify_guilds(
+    settings: Iterable[GuildSettings],
+    present: set[int],
+    now: datetime,
+    grace: timedelta = GRACE_PERIOD,
+) -> tuple[list[int], list[int], list[int]]:
+    to_mark: list[int] = []
+    to_reset: list[int] = []
+    expired: list[int] = []
+
+    for entry in settings:
+        if entry.guild_id in present:
+            if entry.left_at is not None:
+                to_reset.append(entry.guild_id)
+        elif entry.left_at is None:
+            to_mark.append(entry.guild_id)
+        elif now - entry.left_at >= grace:
+            expired.append(entry.guild_id)
+
+    return expired, to_mark, to_reset
 
 
 class GuildCleanup(commands.Cog):
@@ -48,15 +71,16 @@ class GuildCleanup(commands.Cog):
         expired: list[int] = []
 
         async with db.session_factory.begin() as session:
-            all_settings = await session.scalars(select(GuildSettings))
+            result = await session.scalars(select(GuildSettings))
+            all_settings = result.all()
+
+            expired, to_mark, to_reset = classify_guilds(all_settings, present, now)
 
             for settings in all_settings:
-                if settings.guild_id in present:
+                if settings.guild_id in to_reset:
                     settings.left_at = None
-                elif settings.left_at is None:
+                elif settings.guild_id in to_mark:
                     settings.left_at = now
-                elif now - settings.left_at >= GRACE_PERIOD:
-                    expired.append(settings.guild_id)
 
             if not expired:
                 return

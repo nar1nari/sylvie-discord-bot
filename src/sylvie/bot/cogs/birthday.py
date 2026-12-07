@@ -49,6 +49,21 @@ def _is_birthday_today(today: date):
     return cond
 
 
+def build_notification_plan(
+    entries: list[tuple[int, int, int | None]],
+    settings_by_guild: dict[int, tuple[bool, int | None]],
+) -> dict[int, list[tuple[int, int | None]]]:
+    plan: dict[int, list[tuple[int, int | None]]] = defaultdict(list)
+
+    for guild_id, user_id, year in entries:
+        settings = settings_by_guild.get(guild_id)
+        if settings is None or not settings[0]:
+            continue
+        plan[guild_id].append((user_id, year))
+
+    return dict(plan)
+
+
 class Birthday(commands.Cog):
     def __init__(self, bot: Sylvie) -> None:
         self.bot = bot
@@ -185,7 +200,10 @@ class Birthday(commands.Cog):
                     ),
                 )
             )
-            entries = result.all()
+            entries = [
+                (guild_id, user_id, year) for guild_id, user_id, year in result.all()
+            ]
+
             if not entries:
                 return
 
@@ -202,18 +220,10 @@ class Birthday(commands.Cog):
                 for guild_id, enabled, channel_id in settings_result
             }
 
-        by_guild: dict[int, list[tuple[int, int | None]]] = defaultdict(list)
-        for guild_id, user_id, year in entries:
-            by_guild[guild_id].append((user_id, year))
+        by_guild = build_notification_plan(entries, settings_by_guild)
 
         for guild_id, guild_entries in by_guild.items():
-            settings = settings_by_guild.get(guild_id)
-            if settings is None:
-                continue
-
-            enabled, channel_id = settings
-            if not enabled:
-                continue
+            _, channel_id = settings_by_guild[guild_id]
 
             guild = self.bot.get_guild(guild_id)
             if guild is None:

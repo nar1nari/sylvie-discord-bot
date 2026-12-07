@@ -7,10 +7,11 @@
 - Lint: `uv run ruff check .`
 - Format: `uv run ruff format .`
 - Typecheck: `uv run ty check --fix`
+- Test: `uv run pytest` (coverage gate: `uv run pytest --cov --cov-report=term-missing`)
 - Apply migrations: `uv run alembic upgrade head`
 - Create a migration: `uv run alembic revision --autogenerate -m "message"` (`alembic/env.py` strips async drivers and disables type comparison because `EncryptedString` wraps `Text`; review type changes manually)
-- No automated tests yet; verify with a manual bot/API smoke test.
-- CI (`.github/workflows/ci.yml`) runs `ruff check`, `ruff format --check`, `uv run ty check`, then builds a `linux/amd64` image and deploys to the VPS on `main`.
+- No manual smoke test required for automated changes: run `uv run pytest`; verify bot/API behavior manually only for integration changes.
+- CI (`.github/workflows/ci.yml`) runs `ruff check`, `ruff format --check`, `uv run ty check`, `uv run pytest --cov`, then builds a `linux/amd64` image and deploys to the VPS on `main`.
 
 ## Environment
 - Requires Python 3.14 (`.python-version`). Do not downgrade: `src/sylvie/i18n/translator.py` uses 3.14's unparenthesized multi-exception syntax (`except KeyError, ValueError, IndexError:`, PEP 758). It is valid; do not "fix" it.
