@@ -92,6 +92,20 @@ class Chatbot(commands.Cog):
             s.ai_role_ids and not {r.id for r in author.roles} & set(s.ai_role_ids)
         )
 
+    async def _require_ai_access(
+        self,
+        guild_id: int,
+        channel: Any,
+        author: discord.User | discord.Member,
+    ) -> None:
+        settings = await self._get_settings(guild_id)
+        if (
+            settings is None
+            or channel is None
+            or not self._is_allowed(settings, channel, author)
+        ):
+            raise AppError("ai_not_allowed")
+
     async def _chat(self, ctx_or_msg, config: AIConfig, prompt) -> str:
         session_id = self._build_session_id(ctx_or_msg.guild, ctx_or_msg.channel)
         try:
@@ -251,6 +265,9 @@ class Chatbot(commands.Cog):
     ) -> Any:
         assert interaction.guild is not None
         await interaction.response.defer(ephemeral=True)
+        await self._require_ai_access(
+            interaction.guild.id, interaction.channel, interaction.user
+        )
 
         session_id = self._build_session_id(interaction.guild, interaction.channel)
         facts = await self.store.load(session_id)
@@ -297,6 +314,10 @@ class Chatbot(commands.Cog):
     @app_commands.checks.has_permissions(manage_messages=True)
     async def forget(self, interaction: discord.Interaction, *, fact_ids: str) -> None:
         assert interaction.guild is not None
+        await self._require_ai_access(
+            interaction.guild.id, interaction.channel, interaction.user
+        )
+
         locale = get_locale(interaction)
         session_id = self._build_session_id(interaction.guild, interaction.channel)
 
