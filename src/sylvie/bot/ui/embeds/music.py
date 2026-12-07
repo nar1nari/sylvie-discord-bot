@@ -121,7 +121,7 @@ def queue_embed(
 
     if current is not None:
         sections.append(
-            f"**{Emojis.RADIO_WAVES} {bot.t('commands.queue.now_playing_header', locale=locale)}**\n"
+            f"**{Emojis.RADIO_WAVES} {bot.t('commands.music.queue.now_playing_header', locale=locale)}**\n"
             f"{_track_link(current)}"
         )
 
@@ -130,7 +130,7 @@ def queue_embed(
     if page_tracks:
         upcoming = [
             bot.t(
-                "commands.queue.item",
+                "commands.music.queue.item",
                 locale=locale,
                 index=start + offset + 1,
                 title=_track_link(track),
@@ -138,11 +138,11 @@ def queue_embed(
             for offset, track in enumerate(page_tracks)
         ]
         sections.append(
-            f"**{Emojis.MUSIC_RECORD} {bot.t('commands.queue.upcoming_header', locale=locale)}**\n"
+            f"**{Emojis.MUSIC_RECORD} {bot.t('commands.music.queue.upcoming_header', locale=locale)}**\n"
             + "\n".join(upcoming)
         )
     elif current is None:
-        sections.append(bot.t("commands.queue.empty", locale=locale))
+        sections.append(bot.t("commands.music.queue.empty", locale=locale))
 
     embed.description = "\n\n".join(sections)
 

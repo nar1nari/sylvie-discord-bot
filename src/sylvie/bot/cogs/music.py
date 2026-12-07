@@ -315,7 +315,7 @@ class Music(commands.Cog):
 
         embed = embeds.success(
             description=self.bot.t(
-                "commands.skip.skipped", locale=locale, amount=skipped
+                "commands.music.skip.skipped", locale=locale, amount=skipped
             )
         )
         await interaction.response.send_message(embed=embed)
@@ -361,7 +361,7 @@ class Music(commands.Cog):
             await voice_client.disconnect()
 
         embed = embeds.success(
-            description=self.bot.t("commands.stop.stopped", locale=locale)
+            description=self.bot.t("commands.music.stop.stopped", locale=locale)
         )
         await interaction.followup.send(embed=embed)
 
