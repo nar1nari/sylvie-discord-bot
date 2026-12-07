@@ -291,16 +291,17 @@ class Music(commands.Cog):
         await interaction.followup.send(embed=embed)
 
     @loc_sub(music)
-    async def skip(self, interaction: discord.Interaction, amount: int = 1) -> None:
+    async def skip(
+        self,
+        interaction: discord.Interaction,
+        amount: app_commands.Range[int, 1, 100] = 1,
+    ) -> None:
         assert interaction.guild is not None
         locale = get_locale(interaction)
         voice_client = self._active_voice(interaction)
 
         if not (voice_client.is_playing() or voice_client.is_paused()):
             raise AppError("nothing_playing")
-
-        if amount < 1:
-            raise AppError("invalid_skip_amount")
 
         state = self.states.get(interaction.guild.id)
 
