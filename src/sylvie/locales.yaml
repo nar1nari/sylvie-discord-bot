@@ -440,13 +440,13 @@ commands:
         en: Play music in the voice channel
         ru: Играть музыку в голосовом канале
       params:
-        query:
+        url:
           name:
             en: url
             ru: ссылка
           description:
-            en: Music URL
-            ru: Ссылка на трек
+            en: Link to a track, album or playlist
+            ru: Ссылка на трек, альбом или плейлист
       author:
         en: Author
         ru: Автор
@@ -724,12 +724,15 @@ errors:
   not_playing:
     en: "Nothing's playing. Add something with `music play`."
     ru: "Ничего не играет. Добавьте что-нибудь через `музыка play`."
+  music_source_not_allowed:
+    en: "That source isn't allowed. Use a supported music site or a direct audio link."
+    ru: "Этот источник запрещён. Используйте поддерживаемый музыкальный сайт или прямую ссылку на аудио."
   search_failed:
-    en: "Search broke. Try later or use another source, like soundcloud."
-    ru: "Поиск сломался. Попробуйте позже или другой источник, например soundcloud."
+    en: "Couldn't load that link. Try later or another source."
+    ru: "Не удалось загрузить ссылку. Попробуйте позже или другой источник."
   nothing_found:
-    en: "Found nothing. Try later or use another source, like soundcloud."
-    ru: "Ничего не найдено. Попробуйте позже или другой источник, например soundcloud."
+    en: "Couldn't load anything from that link. Try another source."
+    ru: "По этой ссылке ничего не удалось загрузить. Попробуйте другой источник."
   nothing_playing:
     en: "Nothing's playing."
     ru: "Ничего не играет."
