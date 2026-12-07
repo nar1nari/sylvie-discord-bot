@@ -35,6 +35,7 @@ FFMPEG_BEFORE_OPTIONS = (
 FFMPEG_OUTPUT_OPTIONS = "-vn"
 
 TITLE_RESOLVE_CONCURRENCY = 5
+YT_SEARCH_PREFIX = "ytsearch:"
 
 yt_dlp.utils.bug_reports_message = lambda before=";": ""  # ty: ignore[invalid-assignment]
 
@@ -115,6 +116,7 @@ def _make_track(
 async def _resolve_title(url: str, sem: asyncio.Semaphore) -> str | None:
     async with sem:
         try:
+            url = await validate_url(url)
             return await asyncio.to_thread(_extract_title, url)
         except Exception:  # noqa: BLE001
             return None
@@ -136,11 +138,17 @@ async def _build_track(
     return _make_track(entry, requester, url=url, title=title)
 
 
+async def _prepare_query(query: str) -> str:
+    query = query.strip()
+    if is_url_like(query):
+        return await validate_url(query)
+    return f"{YT_SEARCH_PREFIX}{query}"
+
+
 async def search_tracks(
     query: str, requester: discord.User | discord.Member
 ) -> list[Track]:
-    if is_url_like(query):
-        query = await validate_url(query)
+    query = await _prepare_query(query)
 
     data = await asyncio.to_thread(_extract, query, flat=True)
     if not data:
@@ -159,7 +167,8 @@ async def search_tracks(
 
 
 async def create_source(track: Track) -> discord.AudioSource:
-    data = await asyncio.to_thread(_extract, track.url, flat=False)
+    url = await validate_url(track.url)
+    data = await asyncio.to_thread(_extract, url, flat=False)
     entry = _first_entry(data)
     stream_url = entry.get("url") if entry else None
 
