@@ -12,7 +12,7 @@ from sqlalchemy.ext.asyncio import (
 )
 
 from sylvie.config import Config
-from sylvie.db.models import GuildSettings
+from sylvie.db.models import Base, GuildSettings
 
 from .crypto import init_crypto
 
@@ -21,7 +21,7 @@ session_factory = async_sessionmaker(expire_on_commit=False)
 engine: AsyncEngine | None = None
 
 
-async def init_db(config: Config) -> None:
+async def init_db(config: Config, *, create_schema: bool = False) -> None:
     global engine
 
     init_crypto(config.secret_key)
@@ -47,9 +47,13 @@ async def init_db(config: Config) -> None:
         )
 
     if not has_version:
-        await engine.dispose()
-        engine = None
-        raise RuntimeError("Database schema is not initialized. ")
+        if create_schema:
+            async with engine.begin() as conn:
+                await conn.run_sync(Base.metadata.create_all)
+        else:
+            await engine.dispose()
+            engine = None
+            raise RuntimeError("Database schema is not initialized. ")
 
 
 async def close_db() -> None:

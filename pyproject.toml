@@ -46,5 +46,34 @@ packages = ["src/sylvie"]
 target-version = "py314"
 line-length = 88
 
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = "-ra --strict-markers"
+
+[tool.coverage.run]
+source = ["sylvie"]
+omit = [
+    "src/sylvie/__main__.py",
+    "src/sylvie/api/__main__.py",
+    "src/sylvie/bot/__init__.py",
+    "src/sylvie/bot/cogs/*",
+    "src/sylvie/bot/ui/views/*",
+    "src/sylvie/bot/ui/modals/*",
+    "src/sylvie/bot/internal/__init__.py",
+]
+
+[tool.coverage.report]
+fail_under = 80
+
 [dependency-groups]
-dev = ["ruff>=0.16.2", "ty>=1.1.0"]
+dev = [
+    "httpx>=0.29.0",
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "pytest-cov>=7.1.0",
+    "pytest-mock>=3.17.0",
+    "ruff>=0.16.2",
+    "ty>=1.1.0",
+]

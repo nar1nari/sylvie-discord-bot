@@ -44,6 +44,17 @@ def max_upload_bytes(interaction: discord.Interaction) -> int:
     return min(limit, HARD_CAP_BYTES) - UPLOAD_MARGIN
 
 
+def _pick_output_file(output_dir: str) -> Path:
+    files = [
+        p
+        for p in Path(output_dir).iterdir()
+        if p.is_file() and p.suffix not in PARTIAL_SUFFIXES
+    ]
+    if not files:
+        raise AppError("ytdlp_too_large")
+    return max(files, key=lambda p: p.stat().st_mtime)
+
+
 def _download_sync(
     url: str, output_dir: str, limit: int, cancel: threading.Event
 ) -> Path:
@@ -91,14 +102,7 @@ def _download_sync(
     except YoutubeDLError:
         raise AppError("ytdlp_failed") from None
 
-    files = [
-        p
-        for p in Path(output_dir).iterdir()
-        if p.is_file() and p.suffix not in PARTIAL_SUFFIXES
-    ]
-    if not files:
-        raise AppError("ytdlp_too_large")
-    return max(files, key=lambda p: p.stat().st_mtime)
+    return _pick_output_file(output_dir)
 
 
 async def download_video(url: str, output_dir: str, limit: int) -> Path:

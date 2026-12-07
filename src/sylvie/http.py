@@ -8,8 +8,13 @@ from sylvie.exceptions import AppError
 
 
 class HTTPClient:
-    def __init__(self, timeout: float = 10) -> None:
-        self._session = aiohttp.ClientSession(
+    def __init__(
+        self,
+        timeout: float = 10,
+        session: aiohttp.ClientSession | None = None,
+    ) -> None:
+        self._owns_session = session is None
+        self._session = session or aiohttp.ClientSession(
             timeout=aiohttp.ClientTimeout(total=timeout),
         )
 
@@ -27,7 +32,7 @@ class HTTPClient:
             raise AppError("fetch_fail") from exc
 
     async def close(self) -> None:
-        if not self._session.closed:
+        if self._owns_session and not self._session.closed:
             await self._session.close()
 
     @property
