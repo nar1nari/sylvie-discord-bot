@@ -285,7 +285,20 @@ Configure these repository secrets:
 | `VPS_HOST` | VPS hostname or IP. |
 | `VPS_USER` | SSH user that owns `/opt/sylvie` and can run Docker. |
 | `VPS_SSH_KEY` | Private SSH key in OpenSSH format for that user. |
+| `VPS_KNOWN_HOSTS` | Trusted SSH host key(s) for the VPS in `known_hosts` format. |
 | `VPS_PORT` | Optional SSH port; defaults to `22`. |
+
+Generate `VPS_KNOWN_HOSTS` from a trusted machine, verify the fingerprint
+out-of-band against the VPS host keys (for example,
+`ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub` on the server), then save the
+output as the secret:
+
+```bash
+ssh-keyscan -p <port> <host>
+```
+
+Use the same host and port values as `VPS_HOST` and `VPS_PORT`. Non-default
+ports produce `[host]:port` entries.
 
 The deploy job also requires the VPS checkout to have a `origin` remote pointing
 at the GitHub repository and to be able to fetch `main`. Ensure the repository's
