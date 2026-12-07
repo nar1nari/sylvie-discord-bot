@@ -13,19 +13,18 @@ Use `/help` to browse every command available in your server.
 
 ## Features
 
-- **Moderation & utilities** — clear messages, configure server settings, check
-  latency, download media by URL, and more.
-- **Music** — play music in a voice channel with a queue, track skipping, and
-  playback controls.
-- **Birthdays** — set your birthday, view upcoming birthdays, and let the bot
-  post greeting notifications in a channel chosen by your server admins.
 - **AI chat** — talk to Sylvie with `/ask`; she remembers useful facts, and you
   can review or remove them with `/memory` and `/forget`. Server admins can
   configure the provider, model, API key, and who gets access.
+- **Birthdays** — set your birthday, view upcoming birthdays, and let the bot
+  post greeting notifications in a channel chosen by your server admins.
+- **Music** — play music in a voice channel with a queue, track skipping, and
+  playback controls.
 - **Fun & images** — flip a coin, meet the cat command, swim, and fetch images
   from Safebooru or Rule34.
 - **Roleplay** — hug, kiss, bite, lick, pat, and sleep with GIFs served by the
   bot's API.
+- **Moderation** — clear messages and configure verious server settings.
 - **Localization** — the bot is available in English and Russian.
 
 ## Report a bug
