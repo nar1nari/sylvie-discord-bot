@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING
 
 import discord
 import yt_dlp
+from discord import app_commands
 from discord.ext import commands
 from yt_dlp.utils import DownloadCancelled, YoutubeDLError
 
@@ -120,7 +121,7 @@ class Utilities(commands.Cog):
         self._active_users: set[int] = set()
 
     @loc_command()
-    @commands.cooldown(2, 60, commands.BucketType.user)
+    @app_commands.checks.cooldown(2, 60)
     async def ytdlp(self, interaction: discord.Interaction, *, url: str) -> None:
         if interaction.user.id in self._active_users:
             raise AppError("ytdlp_busy")
