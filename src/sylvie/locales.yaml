@@ -1,0 +1,804 @@
+commands:
+  clear:
+    name:
+      en: clear
+      ru: очистить
+    description:
+      en: Delete the latest messages in the channel
+      ru: Удалить последние сообщения в канале
+    params:
+      amount:
+        name:
+          en: amount
+          ru: количество
+        description:
+          en: Number of messages to delete
+          ru: Количество сообщений для удаления
+    deleted:
+      en: "{amount} messages deleted."
+      ru: "Удалено {amount} сообщений."
+  settings:
+    name:
+      en: settings
+      ru: настройки
+    description:
+      en: Server settings
+      ru: Настройки сервера
+    birthday:
+      name:
+        en: birthday
+        ru: др
+      description:
+        en: Configure birthday notifications
+        ru: Настроить уведомления о днях рождения
+      success:
+        en: "Birthday settings have been saved."
+        ru: "Настройки дней рождения сохранены."
+      title:
+        en: Birthday notifications
+        ru: Уведомления о днях рождения
+      enabled_label:
+        en: Notify about birthdays in the channel
+        ru: Уведомлять о днях рождения в канале
+      "on":
+        en: "Yes"
+        ru: "Да"
+      "off":
+        en: "No"
+        ru: "Нет"
+      channel_label:
+        en: Which channel should notifications be sent to
+        ru: В какой канал отправлять уведомления
+      channel_hint:
+        en: "Select a text channel for birthday greetings"
+        ru: "Выберите текстовый канал для поздравлений"
+    ai:
+      name:
+        en: ai
+        ru: ии
+      description:
+        en: Configure AI settings
+        ru: Настроить ИИ
+      model:
+        name:
+          en: model
+          ru: модель
+        description:
+          en: Select the AI model to use
+          ru: Выбрать ИИ модель
+        title:
+          en: AI Model settings
+          ru: Настройки ИИ модели
+        placeholder:
+          en: "Empty = default model"
+          ru: "Пусто = модель по умолчанию"
+        saved:
+          en: AI model settings have been saved.
+          ru: Настройки ИИ модели сохранены.
+        provider:
+          en: Provider
+          ru: Провайдер
+        model:
+          en: Model
+          ru: Модель
+        api_key:
+          en: API key
+          ru: API ключ
+      reset:
+        name:
+          en: reset
+          ru: сбросить
+        description:
+          en: Remove your AI token from the database
+          ru: Удалить ваш ИИ токен из базы данных
+        desc:
+          en: Your token has been removed from the database.
+          ru: Ваш токен удалён из базы данных.
+      access:
+        name:
+          en: access
+          ru: доступ
+        description:
+          en: Set up AI access for server members
+          ru: Настроить доступ к ИИ для участников сервера
+        title:
+          en: AI access settings
+          ru: Настройки доступа к ИИ
+        desc:
+          en: |-
+            Select the channels and roles that will have access to AI.
+            If nothing is selected, everyone can access AI features.
+          ru: |-
+            Выберите каналы и роли, имеющие доступ к ИИ.
+            Без выбора доступ к ИИ функциям могут получить все участники.
+        channels:
+          en: Channels
+          ru: Каналы
+        roles:
+          en: Roles
+          ru: Роли
+  ping:
+    name:
+      en: ping
+      ru: пинг
+    title:
+      en: Pong!
+      ru: Понг!
+    description:
+      en: Check the latency of my responses
+      ru: Проверить задержку моих ответов
+    pinging:
+      en: "Pinging, don't rush me..."
+      ru: "Пингую, не торопи..."
+  cat:
+    name:
+      en: cat
+      ru: кот
+    description:
+      en: Send an image of a cat
+      ru: Отправить картинку с котиком
+    footer:
+      en: "ID: {id}\twidth: {width}\theight: {height}"
+      ru: "ID: {id}\tширина: {width}\tвысота: {height}"
+  coin:
+    name:
+      en: coin
+      ru: монетка
+    description:
+      en: Flip a coin!
+      ru: Подбросить монетку!
+    params:
+      side:
+        name:
+          en: side
+          ru: сторона
+        description:
+          en: Pick a side
+          ru: Выберите сторону
+    heads:
+      en: Heads
+      ru: Орёл
+    tails:
+      en: Tails
+      ru: Решка
+    right:
+      en: "Fine, you got it!"
+      ru: "Ладно, твоя взяла!"
+    wrong:
+      en: "Nope! Сalled it wrong."
+      ru: "Мимо! Не угадал."
+    msg:
+      en: "You chose `{side}`… Coin says `{correct}`!"
+      ru: "Ты выбрал `{side}`… А монетка говорит `{correct}`!"
+  safebooru:
+    name:
+      en: safebooru
+      ru: safebooru
+    description:
+      en: Send an image from safebooru
+      ru: Отправить картинку с safebooru
+    params:
+      tags:
+        name:
+          en: tags
+          ru: теги
+        description:
+          en: Tags separated by spaces
+          ru: Теги, разделённые пробелом
+    source:
+      en: Source
+      ru: Источник
+  rule34:
+    name:
+      en: rule34
+      ru: rule34
+    description:
+      en: Send an image from rule34
+      ru: Отправить картинку с rule34
+  swim:
+    name:
+      en: swim
+      ru: плыть
+    description:
+      en: Swim
+      ru: Плыть
+    swim:
+      en: You are swimming
+      ru: Вы плывете
+  ytdlp:
+    name:
+      en: ytdlp
+      ru: ytdlp
+    description:
+      en: Download and send video/music from a URL
+      ru: Скачать и отправить видео/музыку по ссылке
+    params:
+      url:
+        name:
+          en: url
+          ru: ссылка
+        description:
+          en: URL of the video/music
+          ru: Ссылка на видео/музыку
+  rp:
+    name:
+      en: rp
+      ru: рп
+    description:
+      en: RolePlay commands
+      ru: Команды RolePlay
+    params:
+      target:
+        name:
+          en: member
+          ru: участник
+        description:
+          en: Member you want to perform the action with
+          ru: Участник, с которым вы хотите совершить действие
+    hug:
+      name:
+        en: hug
+        ru: обнять
+      description:
+        en: Hug someone
+        ru: Обнять кого-нибудь
+      msg_target:
+        en: "{author} hugs {target}"
+        ru: "{author} обнимает {target}"
+    kiss:
+      name:
+        en: kiss
+        ru: поцеловать
+      description:
+        en: Kiss someone
+        ru: Поцеловать кого-нибудь
+      msg_target:
+        en: "{author} kisses {target}"
+        ru: "{author} целует {target}"
+    bite:
+      name:
+        en: bite
+        ru: укусить
+      description:
+        en: Bite someone
+        ru: Укусить кого-нибудь
+      msg_target:
+        en: "{author} bites {target}"
+        ru: "{author} кусает {target}"
+    lick:
+      name:
+        en: lick
+        ru: лизнуть
+      description:
+        en: Lick someone
+        ru: Лизнуть кого-нибудь
+      msg_target:
+        en: "{author} licks {target}"
+        ru: "{author} лижет {target}"
+    pat:
+      name:
+        en: pat
+        ru: погладить
+      description:
+        en: Pat someone
+        ru: Погладить кого-нибудь
+      msg_target:
+        en: "{author} pats {target}"
+        ru: "{author} гладит {target}"
+    sleep:
+      name:
+        en: sleep
+        ru: спать
+      description:
+        en: Sleep
+        ru: Спать
+      msg_target:
+        en: "{author} sleeps with {target}"
+        ru: "{author} спит с {target}"
+      msg_no_target:
+        en: "{author} sleeps"
+        ru: "{author} спит"
+  help:
+    name:
+      en: help
+      ru: помощь
+    description:
+      en: Show a help menu
+      ru: Показать меню помощи
+    main_title:
+      en: Available commands
+      ru: Доступные команды
+    select_category:
+      en: Select Category
+      ru: Выберите категорию
+    category_title:
+      en: "{category_name} Category Commands"
+      ru: "Команды категории «{category_name}»"
+    category_footer:
+      en: "Page {page} of {total_pages}  •  Total commands: {total}"
+      ru: "Страница {page} из {total_pages}  •  Всего команд: {total}"
+    select_command:
+      en: Select Command
+      ru: Выберите команду
+    command_title:
+      en: Command “{command}”
+      ru: Команда «{command}»
+    command_footer:
+      en: "<required>  [optional]"
+      ru: <обязательный>  [необязательный]
+    usage:
+      en: Usage
+      ru: Использование
+    parameters:
+      en: Parameters
+      ru: Параметры
+    aliases:
+      en: Aliases
+      ru: Алиасы
+    restrictions:
+      en: Restrictions
+      ru: Ограничения
+    guild_only:
+      en: Only for guilds
+      ru: Только на серверах
+    permissions:
+      en: Permissions **{permissions}** required
+      ru: Необходимы права **{permissions}**
+    nsfw_only:
+      en: NSFW channels only
+      ru: Только NSFW-каналы
+    all_categories:
+      en: All categories
+      ru: Все категории
+  ask:
+    name:
+      en: ask
+      ru: ask
+    description:
+      en: Talk to Sylvie
+      ru: Поговорить с Сильви
+    params:
+      query:
+        name:
+          en: message
+          ru: сообщение
+        description:
+          en: Message to send
+          ru: Сообщение для отправки
+    empty_response:
+      en: "I've got nothing to say. Try again?"
+      ru: "Мне нечего сказать. Попробуй ещё раз?"
+  memory:
+    name:
+      en: memory
+      ru: память
+    description:
+      en: View the list of facts Sylvie remembers
+      ru: Посмотреть список фактов, которые Сильви запомнила
+    params:
+      fact_id:
+        name:
+          en: fact
+          ru: факт
+        description:
+          en: ID to view a specific fact
+          ru: ID конкретного факта
+    empty:
+      en: Nothing here.
+      ru: Ничего нет.
+    empty_desc:
+      en: "I don't remember anything from this chat."
+      ru: "Я ничего не помню из этого чата."
+    list_title:
+      en: Stuff that I remember
+      ru: Что я помню
+    list_footer:
+      en: "Page {page}/{total_pages} • Total facts: {facts}"
+      ru: "Страница {page}/{total_pages} • Всего фактов: {facts}"
+    fact_title:
+      en: "Fact #{index}"
+      ru: "Факт #{index}"
+    fact_footer:
+      en: "Added at: {added_at}"
+      ru: "Добавлен: {added_at}"
+  forget:
+    name:
+      en: forget
+      ru: забыть
+    description:
+      en: Remove facts from memory
+      ru: Удалить факты из памяти
+    params:
+      fact_ids:
+        name:
+          en: facts
+          ru: факты
+        description:
+          en: Fact numbers to be deleted separated by spaces
+          ru: Номера фактов для удаления, разделённые пробелом
+    title:
+      en: Forgotten
+      ru: Забыто
+    removed:
+      en: "Wiped from my head: `{removed}`. "
+      ru: "Выкинула из головы: `{removed}`. "
+    not_found:
+      en: "Never had these: `{invalid_ids}`."
+      ru: "Такого у меня и не было: `{invalid_ids}`."
+  music:
+    name:
+      en: music
+      ru: музыка
+    description:
+      en: Commands for controlling music
+      ru: Команды для управления музыкой
+    play:
+      name:
+        en: play
+        ru: play
+      description:
+        en: Play music in the voice channel
+        ru: Играть музыку в голосовом канале
+      params:
+        query:
+          name:
+            en: url
+            ru: ссылка
+          description:
+            en: Music URL
+            ru: Ссылка на трек
+      author:
+        en: Author
+        ru: Автор
+      duration:
+        en: Duration
+        ru: Длительность
+      requested_by:
+        en: "Requested by: {user}"
+        ru: "Запросил: {user}"
+      single_desc:
+        en: Track added to queue.
+        ru: Трек добавлен в очередь.
+      playlist_desc:
+        en: "{count} tracks from the playlist have been added to the queue."
+        ru: "В очередь добавлено {count} треков из плейлиста."
+    queue:
+      name:
+        en: queue
+        ru: очередь
+      description:
+        en: View the track queue
+        ru: Посмотреть очередь треков
+      now_playing_header:
+        en: Now playing
+        ru: Сейчас играет
+      item:
+        en: "{index}. {title}"
+        ru: "{index}. {title}"
+      upcoming_header:
+        en: Upcoming
+        ru: В очереди
+      empty:
+        en: "Queue's empty. Dead silence"
+        ru: "Очередь пуста. Тишина"
+      page_footer:
+        en: "{page}/{total}"
+        ru: "{page}/{total}"
+    skip:
+      name:
+        en: skip
+        ru: пропустить
+      params:
+        amount:
+          name:
+            en: amount
+            ru: количество
+          description:
+            en: Number of tracks to skip
+            ru: Количество треков для пропуска
+      description:
+        en: Skip tracks
+        ru: Пропустить треки
+      skipped:
+        en: "{amount} tracks skipped."
+        ru: "Пропущено {amount} треков."
+    stop:
+      name:
+        en: stop
+        ru: остановить
+      description:
+        en: Clear the queue and stop playing music
+        ru: Очистить очередь и перестать играть музыку
+      stopped:
+        en: "Queue wiped."
+        ru: "Очередь очищена."
+  birthday:
+    name:
+      en: birthday
+      ru: др
+    description:
+      en: Birthday settings commands
+      ru: Команды для настройки дней рождений
+    set:
+      name:
+        en: set
+        ru: установить
+      description:
+        en: Set your birthday
+        ru: Установить свой день рождения
+      params:
+        day:
+          name:
+            en: day
+            ru: день
+          description:
+            en: Day of birth
+            ru: День рождения
+        month:
+          name:
+            en: month
+            ru: месяц
+          description:
+            en: Month of birth
+            ru: Месяц рождения
+        year:
+          name:
+            en: year
+            ru: год
+          description:
+            en: Year of birth
+            ru: Год рождения
+      success:
+        en: "The birthday information has been recorded: `{date}`."
+        ru: "Информация о дне рождения записана: `{date}`."
+    remove:
+      name:
+        en: remove
+        ru: удалить
+      description:
+        en: Remove your birthday
+        ru: Удалить свой день рождения
+      success:
+        en: "Your date of birth has been removed from the database."
+        ru: "Ваш день рождения удалён из базы данных."
+    get:
+      name:
+        en: get
+        ru: получить
+      description:
+        en: Find out the user's birthday
+        ru: Узнать день рождения пользователя
+      params:
+        user:
+          name:
+            en: member
+            ru: участник
+          description:
+            en: Member
+            ru: Участник
+      title:
+        en: "{user}'s birthday"
+        ru: "День рождения {user}"
+      date:
+        en: "`{date}`"
+        ru: "`{date}`"
+      turns:
+        en: Will be {age} years old.
+        ru: Исполнится {age} лет.
+    list:
+      name:
+        en: list
+        ru: список
+      description:
+        en: Get a list of birthdays
+        ru: Получить список дней рождения
+      title:
+        en: List of birthdays
+        ru: Список дней рождения
+      item:
+        en: "{user} – `{date}`, {when}"
+        ru: "{user} – `{date}`, {when}"
+      today:
+        en: Today.
+        ru: Сегодня.
+      turns:
+        en: Will be {age} years old.
+        ru: Исполнится {age} лет.
+    notify:
+      title:
+        en: Happy Birthday!
+        ru: С Днём Рождения!
+      description:
+        en: "Happy Birthday, {user}!"
+        ru: "С днём рождения, {user}!"
+      turns:
+        en: "You're turning {age} this year!"
+        ru: "В этом году тебе {age}!"
+
+errors:
+  title:
+    en: Something went wrong
+    ru: Что-то пошло не так
+  missing_perms:
+    en: "You don't have the required permissions: **{perms}**."
+    ru: "У вас нет необходимых прав: **{perms}**."
+  bot_missing_perms:
+    en: "I don't have the necessary permissions: **{perms}**."
+    ru: "У меня нет необходимых прав: **{perms}**."
+  cooldown:
+    en: "Slow down. Try again in **{retry_after}s**."
+    ru: "Притормозите. Попробуйте через **{retry_after}с**."
+  not_owner:
+    en: "Only my owner gets to do that."
+    ru: "Это может только мой владелец."
+  no_dm:
+    en: "This command is not available in DM."
+    ru: "Эта команда не доступна в ЛС."
+  member_not_found:
+    en: "Member `{member}` isn't here."
+    ru: "Участника `{member}` тут нет."
+  user_not_found:
+    en: "No idea who `{user}` is."
+    ru: "Понятия не имею, кто такой `{user}`."
+  channel_not_found:
+    en: "Can't find channel `{channel}`."
+    ru: "Не нашла канал `{channel}`."
+  role_not_found:
+    en: "No role {role}."
+    ru: "Роли {role} нет."
+  bad_argument:
+    en: "**You entered something wrong**: `{argument}`"
+    ru: "**Вы ввели что-то не так**: `{argument}`"
+  missing_arg:
+    en: "You forgot `{argument}`."
+    ru: "Вы забыли `{argument}`."
+  check_failure:
+    en: "You do not have access to this interaction."
+    ru: "У вас нет доступа к этому взаимодействию."
+  not_found:
+    en: "That command is gone. Try `/help`."
+    ru: "Такой команды больше нет. Попробуйте `/help`."
+  unexpected:
+    en: "Something went wrong. Try again later."
+    ru: "Что-то пошло не так. Попробуй позже."
+  nsfw_only:
+    en: "This command is only available in NSFW channels."
+    ru: "Эта команда доступна только в NSFW каналах."
+  invalid_range:
+    en: "**Out of range.** Allowed range: `{min} to {max}`."
+    ru: "**Мимо допустимого диапазона.** Допустимый диапазон: `{min} – {max}`."
+  clear_unsupported_channel:
+    en: I cannot clear the messages in this channel.
+    ru: Не могу очистить сообщения в этом канале.
+  booru_not_found:
+    en: "Nothing with those tags."
+    ru: "По этим тегам ничего нет."
+  booru_blocked_tags:
+    en: "Remove the prohibited tags: `{tags}`."
+    ru: "Удалите запрещённые теги: `{tags}`."
+  fetch_fail:
+    en: "Unable to access. Please try again later."
+    ru: "Не удалось получить доступ. Попробуйте позже."
+  http_not_found:
+    en: "Not found."
+    ru: "Не найдено."
+  http_method_not_allowed:
+    en: "Method not allowed."
+    ru: "Метод не разрешён."
+  validation_failed:
+    en: "Invalid request."
+    ru: "Некорректный запрос."
+  unauthorized:
+    en: "Unauthorized."
+    ru: "Нет доступа."
+  unknown_action:
+    en: "Unknown roleplay action `{action}`."
+    ru: "Неизвестное действие roleplay `{action}`."
+  gif_not_found:
+    en: "No gifs for this action yet."
+    ru: "Для этого действия пока нет гифок."
+  ytdlp_playlist_forbidden:
+    en: "You cannot use playlists with this command."
+    ru: "С этой командой нельзя использовать плейлисты."
+  ytdlp_failed:
+    en: "Download failed."
+    ru: "Не удалось скачать."
+  ytdlp_too_large:
+    en: "The file is too large."
+    ru: "Файл слишком большой."
+  ytdlp_busy:
+    en: "One thing at a time. Wait for the last download."
+    ru: "По одному. Дождись прошлого скачивания."
+  ytdlp_invalid_url:
+    en: "This link doesn't work."
+    ru: "Эта ссылка не работает."
+  rp_need_target:
+    en: "Who are you doing this to? Pick someone."
+    ru: "На ком вы собираетесь это проделать? Выберите кого-нибудь."
+  no_voice_channel:
+    en: "Join a voice channel first."
+    ru: "Сначала зайдите в голосовой канал."
+  wrong_voice_channel:
+    en: "You need to be in the same voice channel as me"
+    ru: "Вам нужно быть в одном голосовом канале со мной"
+  not_playing:
+    en: "Nothing's playing. Add something with `music play`."
+    ru: "Ничего не играет. Добавьте что-нибудь через `музыка play`."
+  search_failed:
+    en: "Search broke. Try later or use another source, like soundcloud."
+    ru: "Поиск сломался. Попробуйте позже или другой источник, например soundcloud."
+  nothing_found:
+    en: "Found nothing. Try later or use another source, like soundcloud."
+    ru: "Ничего не найдено. Попробуйте позже или другой источник, например soundcloud."
+  nothing_playing:
+    en: "Nothing's playing."
+    ru: "Ничего не играет."
+  queue_empty:
+    en: "Queue's empty."
+    ru: "Очередь пуста."
+  invalid_skip_amount:
+    en: "Has to be more than zero."
+    ru: "Число должно быть больше нуля."
+  track_failed:
+    en: "Couldn't load **{title}**."
+    ru: "Не удалось загрузить **{title}**."
+  birthday_invalid_date:
+    en: "That's not a real date."
+    ru: "Такой даты не бывает."
+  birthday_invalid_year:
+    en: "That year doesn't work. Try a real one."
+    ru: "Такой год не подходит. Введите корректный год."
+  birthday_not_set:
+    en: "No birthday set."
+    ru: "День рождения не указан."
+  birthday_none_set:
+    en: "Nobody's set a birthday."
+    ru: "Никто не указал день рождения."
+  birthday_channel_foreign:
+    en: "Can't use that channel."
+    ru: "Этот канал не подходит."
+  fact_not_found:
+    en: "Fact `{fact_id}` doesn't exist. Total facts: `{facts}`."
+    ru: "Факта `{fact_id}` нет. Всего фактов: `{facts}`."
+  facts_wrong_format:
+    en: "Separate numbers with spaces, like `1 3 5`."
+    ru: "Разделите номера пробелом, например `1 3 5`."
+  facts_dont_exist:
+    en: "None of these exist: `{invalid_ids}`."
+    ru: "Ничего из этого нет: `{invalid_ids}`."
+  llm_unavailable:
+    en: "My brain's offline. Try again later."
+    ru: "Голова не работает. Попробуйте позже."
+  ai_not_configured:
+    en: |-
+      No AI model has been selected.
+      Please ask an Administrator to configure the model via `/settings ai model`.
+    ru: |-
+      Не выбрана ИИ модель.
+      Попросите Администратора настроить модель через `/settings ai model`.
+  ai_not_allowed:
+    en: You don't have access to AI in this channel.
+    ru: У тебя нет доступа к ИИ в этом канале.
+  ai_no_vision:
+    en: Current AI ​​model does not recognize images.
+    ru: Текущая ИИ модель не распознаёт изображения.
+  ai_no_pdf:
+    en: Current AI ​​model does not recognize PDF.
+    ru: Текущая ИИ модель не распознаёт PDF.
+  ai_no_tools:
+    en: The current AI model does not support tools.
+    ru: Текущая ИИ модель не поддерживает инструменты.
+  ai_bad_key:
+    en: |-
+      The token being used is no longer working.
+      Please ask the administrator to set the token via `/settings ai model`.
+    ru: |-
+      Используемый токен больше не работает.
+      Попросите Администратора установить токен через `/settings ai model`.
+  ai_bad_model:
+    en: |-
+      The AI ​​model currently in use is no longer working.
+      Please ask an administrator to set up a model via `/settings ai model`.
+    ru: |-
+      Используемая ИИ модель больше не работает.
+      Попросите Администратора установить модель через `/settings ai model`.

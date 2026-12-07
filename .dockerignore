@@ -1,0 +1,17 @@
+.git
+.github
+.venv
+.python
+__pycache__
+*.py[cod]
+.ruff_cache
+.pytest_cache
+.coverage
+data
+dist
+build
+assets/gifs
+.env
+*.db
+.current_image
+.DS_Store

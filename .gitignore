@@ -1,0 +1,16 @@
+.env
+/.python
+/.venv
+__pycache__
+/data
+/dist
+/build
+/assets/gifs
+.ruff_cache
+.pytest_cache
+.coverage
+*.egg-info
+*.db
+.DS_Store
+
+/.current_image

@@ -1,0 +1,50 @@
+[project]
+name = "sylvie-discord-bot"
+version = "0.1.0"
+description = "Feature-rich, fast, and scalable Discord bot."
+readme = "README.md"
+license = "AGPL-3.0-or-later"
+license-files = ["LICENSE"]
+requires-python = ">=3.14"
+authors = [{ name = "nar1nari", email = "nar1nariq@proton.me" }]
+keywords = ["discord", "bot", "fastapi", "ai"]
+
+dependencies = [
+    "aiosqlite>=0.22.1",
+    "alembic>=1.14.0",
+    "anyio>=4.14.2",
+    "cryptography>=50.0.2",
+    "davey>=0.1.6",
+    "discord-py>=2.7.1",
+    "fastapi>=0.115.0",
+    "litellm>=1.110.2",
+    "pynacl>=1.6.2",
+    "python-dotenv>=1.2.2",
+    "pyyaml>=6.0.3",
+    "sqlalchemy[asyncio]>=2.1.9",
+    "uvicorn>=0.34.0",
+    "yt-dlp>=2026.7.4",
+]
+
+[project.scripts]
+sylvie = "sylvie.__main__:main"
+sylvie-api = "sylvie.api.__main__:main"
+
+[project.urls]
+Homepage = "https://github.com/nar1nari/sylvie-discord-bot"
+Repository = "https://github.com/nar1nari/sylvie-discord-bot"
+Issues = "https://github.com/nar1nari/sylvie-discord-bot/issues"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/sylvie"]
+
+[tool.ruff]
+target-version = "py314"
+line-length = 88
+
+[dependency-groups]
+dev = ["ruff>=0.16.2", "ty>=1.1.0"]

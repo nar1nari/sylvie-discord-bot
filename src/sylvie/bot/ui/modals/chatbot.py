@@ -1,0 +1,89 @@
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+import discord
+
+from sylvie import db
+from sylvie.ai.agent import Agent
+from sylvie.ai.client import AIError, chat_completion
+from sylvie.ai.providers import PROVIDERS, AIConfig
+from sylvie.bot.ui import embeds
+from sylvie.exceptions import AppError
+
+from .base import BaseModal
+
+if TYPE_CHECKING:
+    from bot import Sylvie
+
+
+class AISettingsModal(BaseModal):
+    def __init__(self, bot: Sylvie, agent: Agent, locale: str) -> None:
+        super().__init__(title=bot.t("commands.settings.ai.model.title", locale))
+        self.bot = bot
+        self.agent = agent
+        self.locale = locale
+
+        self.provider = discord.ui.Select(
+            options=[
+                discord.SelectOption(label=p.label, value=p.key)
+                for p in PROVIDERS.values()
+            ]
+        )
+        self.model = discord.ui.TextInput(
+            required=False,
+            placeholder=bot.t("commands.settings.ai.model.placeholder", locale),
+        )
+        self.api_key = discord.ui.TextInput(placeholder="API key")
+
+        self.add_item(
+            discord.ui.Label(
+                text=bot.t("commands.settings.ai.model.provider", locale),
+                component=self.provider,
+            )
+        )
+        self.add_item(
+            discord.ui.Label(
+                text=bot.t("commands.settings.ai.model.model", locale),
+                component=self.model,
+            )
+        )
+        self.add_item(
+            discord.ui.Label(
+                text=bot.t("commands.settings.ai.model.api_key", locale),
+                component=self.api_key,
+            )
+        )
+
+    async def on_submit(self, interaction: discord.Interaction) -> None:
+        assert interaction.guild_id is not None
+        await interaction.response.defer(ephemeral=True)
+
+        provider = self.provider.values[0]
+        model = self.model.value.strip() or PROVIDERS[provider].default_model
+        config = AIConfig(provider, model, self.api_key.value.strip())
+
+        try:
+            await chat_completion(
+                config,
+                [{"role": "user", "content": "ping"}],
+                max_tokens=16,
+            )
+        except AIError as e:
+            raise AppError(e.code)
+
+        async with db.session_factory.begin() as session:
+            settings = await db.get_guild_settings(session, interaction.guild_id)
+            settings.ai_provider = provider
+            settings.ai_model = model
+            settings.ai_api_key = config.api_key
+
+        self.agent.reset_guild(interaction.guild_id)
+
+        await interaction.followup.send(
+            embed=embeds.success(
+                self.bot.t("commands.settings.ai.model.saved", self.locale),
+                f"{PROVIDERS[provider].label} · {model}",
+            ),
+            ephemeral=True,
+        )
