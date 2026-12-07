@@ -30,6 +30,18 @@ async def test_enqueue_and_next(fake_bot) -> None:
     assert (await state._next_track()).url == "b"
 
 
+async def test_shuffle_reorders_queue(fake_bot) -> None:
+    state = _state(fake_bot)
+    state.enqueue([_track(str(i)) for i in range(20)])
+
+    count = state.shuffle()
+
+    assert count == 20
+    assert sorted(track.url for track in state.queue) == sorted(
+        str(i) for i in range(20)
+    )
+
+
 async def test_next_track_waits_for_enqueue(fake_bot) -> None:
     state = _state(fake_bot)
 

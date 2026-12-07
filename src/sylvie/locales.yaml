@@ -487,6 +487,19 @@ commands:
       skipped:
         en: "{amount} tracks skipped."
         ru: "Пропущено {amount} треков."
+    shuffle:
+      name:
+        en: shuffle
+        ru: перемешать
+      description:
+        en: Shuffle upcoming tracks in the queue
+        ru: Перемешать следующие треки в очереди
+      title:
+        en: Tracks are shuffled
+        ru: Треки перемешаны
+      desc:
+        en: "Shuffled {count} upcoming tracks."
+        ru: "Перемешано {count} следующих треков."
     stop:
       name:
         en: stop
