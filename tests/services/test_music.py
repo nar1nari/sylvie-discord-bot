@@ -4,6 +4,7 @@ from typing import Any
 
 import pytest
 
+from sylvie.exceptions import AppError
 from sylvie.services import music
 from sylvie.services.music import Track
 
@@ -65,18 +66,57 @@ def test_make_track_channel_and_artist_fallbacks() -> None:
     )
 
 
-async def test_prepare_query_search() -> None:
-    assert await music._prepare_query("  cats  ") == "ytsearch:cats"
+def test_is_allowed_music_url_allowed_hosts() -> None:
+    assert music.is_allowed_music_url("https://archive.org/details/album")
+    assert music.is_allowed_music_url("https://ia801.us.archive.org/item/file")
+    assert music.is_allowed_music_url("https://soundcloud.com/artist/track")
+    assert music.is_allowed_music_url("https://artist.bandcamp.com/track/song")
+    assert music.is_allowed_music_url("https://www.mixcloud.com/artist/show/")
+
+
+def test_is_allowed_music_url_direct_audio() -> None:
+    assert music.is_allowed_music_url("https://example.com/audio/track.mp3")
+    assert music.is_allowed_music_url("https://example.com/track.FLAC?token=1")
+    assert music.is_allowed_music_url("https://example.com/live/stream.m3u8")
+    assert music.is_allowed_music_url("https://example.com/radio.pls")
+
+
+def test_is_allowed_music_url_blocked() -> None:
+    assert not music.is_allowed_music_url("https://youtube.com/watch?v=1")
+    assert not music.is_allowed_music_url("https://youtu.be/1")
+    assert not music.is_allowed_music_url("https://open.spotify.com/track/1")
+    assert not music.is_allowed_music_url("https://music.yandex.ru/track/1")
+    assert not music.is_allowed_music_url("https://vk.com/audio1")
+    assert not music.is_allowed_music_url("https://www.twitch.tv/videos/1")
+    assert not music.is_allowed_music_url("https://kick.com/video/1")
+    assert not music.is_allowed_music_url("https://example.com/page")
+
+
+async def test_prepare_query_rejects_search_terms() -> None:
+    with pytest.raises(AppError, match="music_source_not_allowed"):
+        await music._prepare_query("  cats  ")
+
+
+async def test_prepare_query_rejects_blocked_source(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async def validate(url: str) -> str:
+        return url
+
+    monkeypatch.setattr(music, "validate_url", validate)
+
+    with pytest.raises(AppError, match="music_source_not_allowed"):
+        await music._prepare_query("https://youtube.com/watch?v=1")
 
 
 async def test_prepare_query_url(monkeypatch: pytest.MonkeyPatch) -> None:
     async def validate(url: str) -> str:
-        return f"validated:{url}"
+        return url
 
     monkeypatch.setattr(music, "validate_url", validate)
 
-    assert await music._prepare_query("https://example.com") == (
-        "validated:https://example.com"
+    assert await music._prepare_query("https://soundcloud.com/artist/track") == (
+        "https://soundcloud.com/artist/track"
     )
 
 
@@ -133,40 +173,87 @@ async def test_build_track_resolves_title(monkeypatch: pytest.MonkeyPatch) -> No
 
 
 async def test_search_tracks_flat(monkeypatch: pytest.MonkeyPatch) -> None:
+    async def validate(url: str) -> str:
+        return url
+
+    monkeypatch.setattr(music, "validate_url", validate)
     monkeypatch.setattr(
         music,
         "_extract",
         lambda url, *, flat: {
             "entries": [
-                {"webpage_url": "u1", "title": "t1"},
+                {"webpage_url": "https://soundcloud.com/a/t1", "title": "t1"},
                 None,
-                {"webpage_url": "u2", "title": "t2"},
+                {"webpage_url": "https://soundcloud.com/a/t2", "title": "t2"},
             ]
         },
     )
 
-    tracks = await music.search_tracks("cats", Requester())  # ty: ignore[invalid-argument-type]
+    tracks = await music.search_tracks(
+        "https://soundcloud.com/a/set",
+        Requester(),  # ty: ignore[invalid-argument-type]
+    )
 
     assert [track.title for track in tracks] == ["t1", "t2"]
 
 
 async def test_search_tracks_no_data(monkeypatch: pytest.MonkeyPatch) -> None:
+    async def validate(url: str) -> str:
+        return url
+
+    monkeypatch.setattr(music, "validate_url", validate)
     monkeypatch.setattr(music, "_extract", lambda url, *, flat: None)
 
-    assert await music.search_tracks("cats", Requester()) == []  # ty: ignore[invalid-argument-type]
+    assert (
+        await music.search_tracks("https://soundcloud.com/a/set", Requester())  # ty: ignore[invalid-argument-type]
+        == []
+    )
 
 
 async def test_search_tracks_single_entry(monkeypatch: pytest.MonkeyPatch) -> None:
+    async def validate(url: str) -> str:
+        return url
+
+    monkeypatch.setattr(music, "validate_url", validate)
     monkeypatch.setattr(
         music,
         "_extract",
-        lambda url, *, flat: {"webpage_url": "u", "title": "t"},
+        lambda url, *, flat: {
+            "webpage_url": "https://soundcloud.com/a/t",
+            "title": "t",
+        },
     )
 
-    tracks = await music.search_tracks("https://example.com", Requester())  # ty: ignore[invalid-argument-type]
+    tracks = await music.search_tracks("https://soundcloud.com/a/t", Requester())  # ty: ignore[invalid-argument-type]
 
     assert len(tracks) == 1
-    assert tracks[0].url == "u"
+    assert tracks[0].url == "https://soundcloud.com/a/t"
+
+
+async def test_search_tracks_filters_blocked_entries(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async def validate(url: str) -> str:
+        return url
+
+    monkeypatch.setattr(music, "validate_url", validate)
+    monkeypatch.setattr(
+        music,
+        "_extract",
+        lambda url, *, flat: {
+            "entries": [
+                {"webpage_url": "https://soundcloud.com/a/t1", "title": "t1"},
+                {"webpage_url": "https://youtube.com/watch?v=1", "title": "bad"},
+            ]
+        },
+    )
+
+    tracks = await music.search_tracks(
+        "https://soundcloud.com/a/set",
+        Requester(),  # ty: ignore[invalid-argument-type]
+    )
+
+    assert [track.title for track in tracks] == ["t1"]
 
 
 async def test_create_source(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -188,7 +275,7 @@ async def test_create_source(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(music.discord, "FFmpegPCMAudio", FakeAudio)
     monkeypatch.setattr(music.discord, "PCMVolumeTransformer", FakeVolume)
 
-    track = Track(url="https://example.com/v", title="t", requester=Requester())  # type: ignore[arg-type]  # ty: ignore[invalid-argument-type]
+    track = Track(url="https://soundcloud.com/a/t", title="t", requester=Requester())  # type: ignore[arg-type]  # ty: ignore[invalid-argument-type]
     source = await music.create_source(track)
 
     assert source.volume == 0.5  # type: ignore[attr-defined]  # ty: ignore[missing-attribute]
@@ -202,7 +289,43 @@ async def test_create_source_without_stream(monkeypatch: pytest.MonkeyPatch) -> 
     monkeypatch.setattr(music, "validate_url", validate)
     monkeypatch.setattr(music, "_extract", lambda url, *, flat: None)
 
-    track = Track(url="u", title="t", requester=Requester())  # type: ignore[arg-type]  # ty: ignore[invalid-argument-type]
+    track = Track(url="https://soundcloud.com/a/t", title="t", requester=Requester())  # type: ignore[arg-type]  # ty: ignore[invalid-argument-type]
 
     with pytest.raises(RuntimeError, match="no playable data"):
+        await music.create_source(track)
+
+
+async def test_create_source_rejects_blocked_source(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async def validate(url: str) -> str:
+        return url
+
+    monkeypatch.setattr(music, "validate_url", validate)
+
+    track = Track(url="https://youtube.com/watch?v=1", title="t", requester=Requester())  # type: ignore[arg-type]  # ty: ignore[invalid-argument-type]
+
+    with pytest.raises(AppError, match="music_source_not_allowed"):
+        await music.create_source(track)
+
+
+async def test_create_source_rejects_blocked_resolved_url(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async def validate(url: str) -> str:
+        return url
+
+    monkeypatch.setattr(music, "validate_url", validate)
+    monkeypatch.setattr(
+        music,
+        "_extract",
+        lambda url, *, flat: {
+            "url": "stream",
+            "webpage_url": "https://youtube.com/watch?v=1",
+        },
+    )
+
+    track = Track(url="https://soundcloud.com/a/t", title="t", requester=Requester())  # type: ignore[arg-type]  # ty: ignore[invalid-argument-type]
+
+    with pytest.raises(AppError, match="music_source_not_allowed"):
         await music.create_source(track)

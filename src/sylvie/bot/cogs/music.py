@@ -253,14 +253,14 @@ class Music(commands.Cog):
         return
 
     @loc_sub(music)
-    async def play(self, interaction: discord.Interaction, query: str) -> None:
+    async def play(self, interaction: discord.Interaction, url: str) -> None:
         assert interaction.guild is not None
         await interaction.response.defer()
 
         locale = get_locale(interaction)
 
         try:
-            tracks = await search_tracks(query, interaction.user)
+            tracks = await search_tracks(url, interaction.user)
         except AppError:
             raise
         except Exception as e:
@@ -285,7 +285,7 @@ class Music(commands.Cog):
             embed = embeds.music.track_embed(self.bot, tracks[0], locale=locale)
         else:
             embed = embeds.music.playlist_embed(
-                self.bot, tracks=tracks, url=query, locale=locale
+                self.bot, tracks=tracks, url=url, locale=locale
             )
 
         await interaction.followup.send(embed=embed)

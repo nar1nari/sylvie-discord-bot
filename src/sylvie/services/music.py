@@ -3,11 +3,47 @@ from __future__ import annotations
 import asyncio
 from dataclasses import dataclass
 from typing import Any
+from urllib.parse import urlsplit
 
 import discord
 import yt_dlp
 
+from sylvie.exceptions import AppError
 from sylvie.net import is_url_like, validate_url
+
+ALLOWED_MUSIC_HOSTS = frozenset(
+    {
+        "archive.org",
+        "jamendo.com",
+        "ccmixter.org",
+        "freesound.org",
+        "musopen.org",
+        "newgrounds.com",
+        "soundcloud.com",
+        "bandcamp.com",
+        "hearthis.at",
+        "mixcloud.com",
+    }
+)
+
+DIRECT_AUDIO_EXTENSIONS = frozenset(
+    {
+        ".mp3",
+        ".m4a",
+        ".aac",
+        ".flac",
+        ".ogg",
+        ".oga",
+        ".opus",
+        ".wav",
+        ".wma",
+        ".aiff",
+        ".aif",
+        ".alac",
+    }
+)
+
+DIRECT_STREAM_EXTENSIONS = frozenset({".m3u8", ".pls", ".m3u", ".mpd"})
 
 STREAM_OPTIONS: dict[str, Any] = {
     "format": "bestaudio/best",
@@ -16,8 +52,7 @@ STREAM_OPTIONS: dict[str, Any] = {
     "logtostderr": False,
     "quiet": True,
     "no_warnings": True,
-    "default_search": "auto",
-    "allowed_extractors": ["default", "-generic"],
+    "allowed_extractors": ["default", "generic"],
     "source_address": "0.0.0.0",
 }
 
@@ -35,7 +70,6 @@ FFMPEG_BEFORE_OPTIONS = (
 FFMPEG_OUTPUT_OPTIONS = "-vn"
 
 TITLE_RESOLVE_CONCURRENCY = 5
-YT_SEARCH_PREFIX = "ytsearch:"
 
 yt_dlp.utils.bug_reports_message = lambda before=";": ""  # ty: ignore[invalid-assignment]
 
@@ -138,11 +172,42 @@ async def _build_track(
     return _make_track(entry, requester, url=url, title=title)
 
 
-async def _prepare_query(query: str) -> str:
-    query = query.strip()
-    if is_url_like(query):
-        return await validate_url(query)
-    return f"{YT_SEARCH_PREFIX}{query}"
+def _host_allowed(host: str) -> bool:
+    host = host.lower().rstrip(".")
+    return any(
+        host == domain or host.endswith(f".{domain}") for domain in ALLOWED_MUSIC_HOSTS
+    )
+
+
+def _has_extension(path: str, extensions: frozenset[str]) -> bool:
+    path = path.lower()
+    return any(path.endswith(extension) for extension in extensions)
+
+
+def is_allowed_music_url(url: str) -> bool:
+    try:
+        parts = urlsplit(url)
+    except ValueError:
+        return False
+
+    if parts.hostname and _host_allowed(parts.hostname):
+        return True
+
+    return _has_extension(parts.path, DIRECT_AUDIO_EXTENSIONS) or _has_extension(
+        parts.path, DIRECT_STREAM_EXTENSIONS
+    )
+
+
+async def _prepare_query(url: str) -> str:
+    value = url.strip()
+    if not is_url_like(value):
+        raise AppError("music_source_not_allowed")
+
+    value = await validate_url(value)
+    if not is_allowed_music_url(value):
+        raise AppError("music_source_not_allowed")
+
+    return value
 
 
 async def search_tracks(
@@ -163,17 +228,28 @@ async def search_tracks(
         *(_build_track(entry, requester, sem) for entry in entries if entry is not None)
     )
 
-    return [track for track in built if track is not None]
+    return [
+        track
+        for track in built
+        if track is not None and is_allowed_music_url(track.url)
+    ]
 
 
 async def create_source(track: Track) -> discord.AudioSource:
     url = await validate_url(track.url)
+    if not is_allowed_music_url(url):
+        raise AppError("music_source_not_allowed")
+
     data = await asyncio.to_thread(_extract, url, flat=False)
     entry = _first_entry(data)
     stream_url = entry.get("url") if entry else None
 
     if not stream_url:
         raise RuntimeError(f"no playable data for {track.url!r}")
+
+    resolved_url = entry.get("webpage_url") if entry else None
+    if resolved_url and not is_allowed_music_url(resolved_url):
+        raise AppError("music_source_not_allowed")
 
     stream_url = await validate_url(stream_url)
 
