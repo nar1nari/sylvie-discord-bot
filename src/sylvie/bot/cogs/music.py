@@ -4,6 +4,7 @@ import asyncio
 import contextlib
 import functools
 import logging
+import random
 from collections import deque
 from typing import TYPE_CHECKING
 
@@ -14,6 +15,7 @@ from discord.ext import commands
 from sylvie.bot.i18n import get_locale
 from sylvie.bot.i18n.loc_command import loc_group, loc_sub
 from sylvie.bot.ui import embeds
+from sylvie.bot.ui.emojis import Emojis
 from sylvie.bot.ui.views.paginator import PaginatorView
 from sylvie.exceptions import AppError
 from sylvie.services.music import Track, create_source, search_tracks
@@ -44,6 +46,13 @@ class GuildMusicState:
         self.queue.extend(tracks)
         if self.queue:
             self._has_item.set()
+
+    def shuffle(self) -> int:
+        tracks = list(self.queue)
+        random.shuffle(tracks)
+        self.queue.clear()
+        self.queue.extend(tracks)
+        return len(tracks)
 
     async def _next_track(self) -> Track:
         while not self.queue:
@@ -318,6 +327,28 @@ class Music(commands.Cog):
             description=self.bot.t(
                 "commands.music.skip.skipped", locale=locale, amount=skipped
             )
+        )
+        await interaction.response.send_message(embed=embed)
+
+    @loc_sub(music)
+    async def shuffle(self, interaction: discord.Interaction) -> None:
+        assert interaction.guild is not None
+        locale = get_locale(interaction)
+        self._active_voice(interaction)
+
+        state = self.states.get(interaction.guild.id)
+        if state is None or not state.queue:
+            raise AppError("queue_empty")
+
+        count = state.shuffle()
+        embed = embeds.success(
+            title=self.bot.t(
+                "commands.music.shuffle.title",
+                locale=locale,
+            ),
+            description=f"{Emojis.SHUFFLE} {
+                self.bot.t('commands.music.shuffle.desc', locale=locale, count=count)
+            }",
         )
         await interaction.response.send_message(embed=embed)
 

@@ -74,6 +74,7 @@ class Emojis(EmojiRegistry):
     REVERSE = AppEmoji("◀️")
     FORWARD = AppEmoji("⏩")
     REWIND = AppEmoji("⏪")
+    SHUFFLE = AppEmoji("🔀")
 
     HELP = AppEmoji("❔")
     CODE = AppEmoji("💻")
