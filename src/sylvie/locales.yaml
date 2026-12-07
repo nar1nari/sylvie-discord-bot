@@ -205,21 +205,6 @@ commands:
     swim:
       en: You are swimming
       ru: Вы плывете
-  ytdlp:
-    name:
-      en: ytdlp
-      ru: ytdlp
-    description:
-      en: Download and send video/music from a URL
-      ru: Скачать и отправить видео/музыку по ссылке
-    params:
-      url:
-        name:
-          en: url
-          ru: ссылка
-        description:
-          en: URL of the video/music
-          ru: Ссылка на видео/музыку
   rp:
     name:
       en: rp
@@ -697,21 +682,6 @@ errors:
   gif_not_found:
     en: "No gifs for this action yet."
     ru: "Для этого действия пока нет гифок."
-  ytdlp_playlist_forbidden:
-    en: "You cannot use playlists with this command."
-    ru: "С этой командой нельзя использовать плейлисты."
-  ytdlp_failed:
-    en: "Download failed."
-    ru: "Не удалось скачать."
-  ytdlp_too_large:
-    en: "The file is too large."
-    ru: "Файл слишком большой."
-  ytdlp_busy:
-    en: "One thing at a time. Wait for the last download."
-    ru: "По одному. Дождись прошлого скачивания."
-  ytdlp_invalid_url:
-    en: "This link doesn't work."
-    ru: "Эта ссылка не работает."
   rp_need_target:
     en: "Who are you doing this to? Pick someone."
     ru: "На ком вы собираетесь это проделать? Выберите кого-нибудь."
