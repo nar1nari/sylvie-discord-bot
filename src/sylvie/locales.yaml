@@ -788,3 +788,50 @@ errors:
     ru: |-
       Используемая ИИ модель больше не работает.
       Попросите Администратора установить модель через `/settings ai model`.
+web:
+  meta:
+    title:
+      en: Sylvie — Discord bot
+      ru: Sylvie — Discord-бот
+    description:
+      en: A feature-rich Discord bot with AI chat, music, birthdays, moderation, fun commands, and roleplay.
+      ru: Многофункциональный Discord-бот с ИИ-чатом, музыкой, днями рождения, модерацией, развлечениями и ролевыми действиями.
+  brand:
+    name:
+      en: Sylvie
+      ru: Sylvie
+  hero:
+    brief:
+      en: A feature-rich Discord bot with AI chat, music, birthdays, moderation, fun commands, and roleplay. Fully localized in English and Russian.
+      ru: Многофункциональный Discord-бот с ИИ-чатом, музыкой, днями рождения, модерацией, развлечениями и ролевыми действиями. Полностью переведён на английский и русский.
+    invite:
+      en: Add to Discord
+      ru: Добавить в Discord
+  legal:
+    back:
+      en: Back to home
+      ru: На главную
+    updated:
+      en: Last updated
+      ru: Последнее обновление
+  language:
+    label:
+      en: Language
+      ru: Язык
+  footer:
+    made_with:
+      en: Made with care for Discord communities.
+      ru: Сделано с заботой о Discord-сообществах.
+    source:
+      en: Source code
+      ru: Исходный код
+    privacy:
+      en: Privacy Policy
+      ru: Политика конфиденциальности
+    terms:
+      en: Terms of Service
+      ru: Пользовательское соглашение
+  error:
+    load:
+      en: Could not load translations. Please try again later.
+      ru: Не удалось загрузить переводы. Попробуйте позже.

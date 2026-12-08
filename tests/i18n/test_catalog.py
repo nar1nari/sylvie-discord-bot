@@ -69,6 +69,30 @@ def test_translated_names_deduplicates() -> None:
     assert catalog.translated_names("missing") == []
 
 
+def test_subtree_returns_translated_tree() -> None:
+    catalog = Catalog(
+        {
+            "web": {
+                "hero": {"title": {"en": "Hello", "ru": "Привет"}},
+                "footer": {"note": {"en": "Fallback"}},
+                "ignored": 3,
+            }
+        }
+    )
+
+    assert catalog.subtree("web", "ru", "en") == {
+        "hero": {"title": "Привет"},
+        "footer": {"note": "Fallback"},
+    }
+
+
+def test_subtree_missing_or_leaf_returns_empty() -> None:
+    catalog = Catalog({"web": {"title": {"en": "Hello", "ru": "Привет"}}})
+
+    assert catalog.subtree("missing", "en") == {}
+    assert catalog.subtree("web.title", "en") == {}
+
+
 def test_collect_locales_prefers_leaf_keys() -> None:
     catalog = Catalog(
         {

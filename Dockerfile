@@ -1,5 +1,18 @@
 # syntax=docker/dockerfile:1
 
+FROM node:24-alpine AS frontend
+
+WORKDIR /web
+
+COPY web/package.json web/package-lock.json ./
+
+RUN npm ci
+
+COPY web/ ./
+
+RUN npm run build
+
+
 FROM python:3.14-slim AS builder
 
 COPY --from=ghcr.io/astral-sh/uv:0.13.12 /uv /uvx /bin/
@@ -42,6 +55,7 @@ WORKDIR /app
 RUN chown sylvie:sylvie /app
 
 COPY --from=builder --chown=sylvie:sylvie /app /app
+COPY --from=frontend --chown=sylvie:sylvie /web/dist /app/web/dist
 
 USER sylvie
 

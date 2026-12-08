@@ -2030,7 +2030,7 @@ requires-dist = [
     { name = "cryptography", specifier = ">=50.0.2" },
     { name = "davey", specifier = ">=0.1.7,<0.2" },
     { name = "discord-py", specifier = ">=2.7.1" },
-    { name = "fastapi", specifier = ">=0.115.0" },
+    { name = "fastapi", specifier = ">=0.165.2" },
     { name = "litellm", specifier = ">=1.110.2" },
     { name = "pynacl", specifier = ">=1.6.2" },
     { name = "python-dotenv", specifier = ">=1.2.2" },

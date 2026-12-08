@@ -19,6 +19,12 @@ class RandomGif(BaseModel):
     url: str
 
 
+class WebI18n(BaseModel):
+    locale: str
+    available: list[str]
+    translations: dict[str, Any]
+
+
 class ErrorBody(BaseModel):
     key: str
     message: str

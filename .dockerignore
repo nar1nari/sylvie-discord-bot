@@ -11,6 +11,8 @@ data
 dist
 build
 assets/gifs
+web/node_modules
+web/dist
 .env
 *.db
 .current_image

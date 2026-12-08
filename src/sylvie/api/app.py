@@ -10,7 +10,7 @@ from fastapi.staticfiles import StaticFiles
 from sylvie.api.config import ApiConfig
 from sylvie.api.errors import install_error_handlers
 from sylvie.api.gifs import FilesystemGifRepository
-from sylvie.api.routes import gifs, health, internal
+from sylvie.api.routes import gifs, health, internal, web
 from sylvie.db import close_db, init_db
 from sylvie.http import HTTPClient
 from sylvie.i18n import instance as catalog
@@ -57,8 +57,17 @@ def create_app(config: ApiConfig | None = None) -> FastAPI:
 
     app.include_router(health.router)
     app.include_router(gifs.router, prefix="/api/v1")
+    app.include_router(web.router, prefix="/api/v1")
     app.include_router(internal.router, prefix="/internal")
 
     app.mount("/gifs", StaticFiles(directory=config.gifs_dir), name="gifs")
+
+    if config.web_dir.is_dir():
+        app.frontend(
+            "/",
+            directory=config.web_dir,
+            fallback="index.html",
+            check_dir=False,
+        )
 
     return app

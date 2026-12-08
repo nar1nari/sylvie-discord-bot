@@ -16,6 +16,7 @@ from sylvie.i18n.translator import Translator
 def _config(tmp_path: Path, **kwargs: object) -> ApiConfig:
     return ApiConfig(
         gifs_dir=tmp_path / "gifs",
+        web_dir=tmp_path / "web",
         secret_key="",
         **kwargs,  # type: ignore[arg-type]  # ty: ignore[invalid-argument-type]
     )
