@@ -5,6 +5,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from sylvie.api.config import ApiConfig
@@ -62,12 +63,26 @@ def create_app(config: ApiConfig | None = None) -> FastAPI:
 
     app.mount("/gifs", StaticFiles(directory=config.gifs_dir), name="gifs")
 
-    if config.web_dir.is_dir():
+    index_file = config.web_dir / "index.html"
+
+    if index_file.is_file():
         app.frontend(
             "/",
             directory=config.web_dir,
             fallback="index.html",
             check_dir=False,
         )
+
+        async def spa_index() -> FileResponse:
+            return FileResponse(index_file)
+
+        for path in ("/", "/privacy", "/privacy/", "/terms", "/terms/"):
+            app.add_api_route(
+                path,
+                spa_index,
+                methods=["GET", "HEAD"],
+                include_in_schema=False,
+                response_class=FileResponse,
+            )
 
     return app
