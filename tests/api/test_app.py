@@ -22,6 +22,7 @@ def _config(tmp_path: Path, fernet_key: str) -> ApiConfig:
         db_path=db_path,
         secret_key=fernet_key,
         gifs_dir=tmp_path / "gifs",
+        web_dir=tmp_path / "web",
         internal_token="internal-secret",
     )
 
@@ -61,6 +62,7 @@ def test_create_app_with_cors(tmp_path: Path, fernet_key: str) -> None:
         db_path=tmp_path / "app.db",
         secret_key=fernet_key,
         gifs_dir=tmp_path / "gifs",
+        web_dir=tmp_path / "web",
         cors_origins=["https://example.com"],
     )
 

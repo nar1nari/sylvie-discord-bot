@@ -20,6 +20,7 @@ class ApiConfig(Config):
     cors_origins: list[str] = field(default_factory=list)
 
     gifs_dir: Path = Path("assets/gifs")
+    web_dir: Path = Path("web/dist")
     public_base_url: str | None = None
 
     bot_internal_url: str | None = None
@@ -38,6 +39,7 @@ class ApiConfig(Config):
             port=int(os.getenv("API_PORT", "8000")),
             cors_origins=_parse_origins(os.getenv("CORS_ORIGINS", "")),
             gifs_dir=Path(os.getenv("GIFS_DIR", "assets/gifs")),
+            web_dir=Path(os.getenv("WEB_DIR", "web/dist")),
             public_base_url=public_base_url,
             bot_internal_url=bot_internal_url,
             internal_token=os.getenv("INTERNAL_TOKEN", ""),

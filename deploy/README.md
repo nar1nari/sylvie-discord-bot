@@ -28,10 +28,11 @@ Discord gateway
 
 ## Requirements
 
-- Local development: Python 3.14, [`uv`](https://docs.astral.sh/uv/), `ffmpeg`
-  for music/voice features.
+- Local development: Python 3.14, [`uv`](https://docs.astral.sh/uv/), Node 24
+  and npm for the frontend, `ffmpeg` for music/voice features.
 - Production: Docker Engine, Docker Compose v2.20+, git, and nginx on the host.
-- `ffmpeg` is installed inside the Docker image.
+- `ffmpeg` is installed inside the Docker image; the frontend is built inside the
+  image and served by FastAPI.
 
 ## Local development
 
@@ -53,6 +54,24 @@ Run the API and bot from the repository root (the default DB path is relative):
 ```bash
 uv run sylvie-api
 uv run sylvie
+```
+
+For frontend development, run Vite in a second terminal. It proxies `/api`,
+`/gifs`, and `/health` to `127.0.0.1:8000` and provides hot reload:
+
+```bash
+cd web
+npm install
+npm run dev
+```
+
+To test the production frontend locally, build it first and open the API:
+
+```bash
+cd web
+npm run build
+cd ..
+uv run sylvie-api
 ```
 
 Useful commands:
@@ -93,6 +112,7 @@ never baked into the Docker image.
 | `PUBLIC_BASE_URL` | yes in production | — | Public HTTPS base URL used when building GIF URLs. |
 | `CORS_ORIGINS` | no | — | Comma-separated allowed origins. |
 | `GIFS_DIR` | no | `assets/gifs` | Directory containing `<action>/*.gif`. Docker production uses `/data/gifs`. |
+| `WEB_DIR` | no | `web/dist` | Built frontend directory served by FastAPI when it exists. |
 | `INTERNAL_HOST` | no | `127.0.0.1` | Bot internal API bind address. |
 | `INTERNAL_PORT` | no | `8081` | Bot internal API port. |
 | `INTERNAL_TOKEN` | yes in production | — | Shared secret for `/internal/*`. Also required by the bot container healthcheck. |
@@ -142,6 +162,7 @@ deploys run `alembic upgrade head` automatically after creating a backup.
 | `GET` | `/api/v1/roleplay` | List available roleplay actions. |
 | `GET` | `/api/v1/roleplay/{action}` | List GIF URLs for an action. |
 | `GET` | `/api/v1/roleplay/{action}/random` | Return one random GIF URL. |
+| `GET` | `/api/v1/web/i18n` | Website translations for the negotiated or `?locale=` language. |
 | `GET` | `/gifs/{action}/{name}` | Serve a GIF file. |
 | `GET` | `/internal/health` | Internal health check; requires `X-Internal-Token`. |
 
@@ -304,6 +325,7 @@ will fail.
 .
 ├── alembic/                  # Migrations
 ├── deploy/                   # Docker deploy helpers + nginx reference
+├── web/                      # React + Vite frontend (builds to web/dist)
 ├── src/sylvie/
 │   ├── ai/                   # Agent, memory, tools, providers
 │   ├── api/                  # FastAPI app, routes, schemas

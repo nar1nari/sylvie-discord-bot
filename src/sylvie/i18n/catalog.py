@@ -83,3 +83,39 @@ class Catalog:
 
     def available_locales(self) -> list[str]:
         return self._locales
+
+    def subtree(
+        self,
+        key: str,
+        locale: str,
+        default_locale: str = "en",
+    ) -> dict[str, Any]:
+        node = self.lookup(key)
+
+        if node is None or not any(isinstance(v, dict) for v in node.values()):
+            return {}
+
+        return self._translate_tree(node, locale, default_locale)
+
+    def _translate_tree(
+        self,
+        node: dict[str, Any],
+        locale: str,
+        default_locale: str,
+    ) -> dict[str, Any]:
+        result: dict[str, Any] = {}
+
+        for key, value in node.items():
+            if not isinstance(value, dict):
+                continue
+
+            if any(isinstance(child, dict) for child in value.values()):
+                result[key] = self._translate_tree(value, locale, default_locale)
+                continue
+
+            translated = value.get(locale, value.get(default_locale))
+
+            if isinstance(translated, str):
+                result[key] = translated
+
+        return result

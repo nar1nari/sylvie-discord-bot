@@ -2,8 +2,12 @@
 
 ## Commands
 - Sync deps: `uv sync`
+- Install frontend deps: `cd web && npm install` (CI uses `npm ci`)
 - Run the bot from repo root: `uv run -m sylvie` (or `uv run sylvie`)
 - Run the API from repo root: `uv run -m sylvie.api` (or `uv run sylvie-api`)
+- Frontend dev server (hot reload, proxies API to `127.0.0.1:8000`): `cd web && npm run dev`
+- Build the frontend: `cd web && npm run build` (outputs `web/dist`, served by FastAPI)
+- Lint frontend: `cd web && npm run lint`
 - Lint: `uv run ruff check .`
 - Format: `uv run ruff format .`
 - Typecheck: `uv run ty check --fix`
@@ -11,13 +15,14 @@
 - Apply migrations: `uv run alembic upgrade head`
 - Create a migration: `uv run alembic revision --autogenerate -m "message"` (`alembic/env.py` strips async drivers and disables type comparison because `EncryptedString` wraps `Text`; review type changes manually)
 - No manual smoke test required for automated changes: run `uv run pytest`; verify bot/API behavior manually only for integration changes.
-- CI (`.github/workflows/ci.yml`) runs `ruff check`, `ruff format --check`, `uv run ty check`, `uv run pytest --cov`, then builds a `linux/amd64` image and deploys to the VPS on `main`.
+- CI (`.github/workflows/ci.yml`) runs frontend lint/build plus `ruff check`, `ruff format --check`, `uv run ty check`, `uv run pytest --cov`, then builds a `linux/amd64` image and deploys to the VPS on `main`.
 
 ## Environment
 - Requires Python 3.14 (`.python-version`). Do not downgrade: `src/sylvie/i18n/translator.py` uses 3.14's unparenthesized multi-exception syntax (`except KeyError, ValueError, IndexError:`, PEP 758). It is valid; do not "fix" it.
 - Copy `.env.example` to `.env` (gitignored). `BOT_TOKEN` is required for the bot. `SECRET_KEY` must be a valid Fernet key, e.g. `python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"`; invalid/missing keys break encrypted AI API keys.
 - Run from the repo root: the default DB path is relative (`data/sylvie.db`) and `data/` is gitignored.
 - Roleplay GIFs live in `GIFS_DIR` (default `assets/gifs/<action>/*.gif`, gitignored). The API serves them and the bot fetches the manifest from `API_BASE_URL`.
+- The React frontend lives in `web/`. `WEB_DIR` (default `web/dist`) is served by FastAPI if it exists; in development use Vite (`npm run dev`) instead of building.
 - `INTERNAL_TOKEN` enables the bot's internal HTTP control plane on `INTERNAL_HOST:INTERNAL_PORT`; keep it secret and shared with the API (`/internal/*`).
 - Music/voice/`ytdlp` features require the external `ffmpeg` binary (not a Python dependency).
 
@@ -30,10 +35,11 @@
 - DB is async SQLAlchemy. Defaults to SQLite (`sqlite+aiosqlite`) with WAL/busy_timeout; set `DATABASE_URL` to switch (Postgres is a future migration target). 
 - Per-guild AI settings live on `GuildSettings`; `ai_api_key` uses the Fernet-backed `EncryptedString` column.
 - Public API routes live under `/api/v1`; GIF files are mounted at `/gifs`; bot↔API control routes are under `/internal` and require `X-Internal-Token`.
+- Website translations are served by `GET /api/v1/web/i18n` from the `web:` section of `src/sylvie/locales.yaml`; the frontend does not duplicate strings.
 
 ## Deployment
 - Production runs on one VPS in `/opt/sylvie`: `compose.yml`, `.env`, and `data/` (SQLite, GIFs, backups).
-- `Dockerfile` is multi-stage, installs `ffmpeg`, runs as UID/GID 1000, and builds with `uv sync --frozen --no-dev`.
+- `Dockerfile` is multi-stage, builds the frontend with Node, installs `ffmpeg`, runs as UID/GID 1000, and builds Python with `uv sync --frozen --no-dev`.
 - `api` and `bot` are separate containers from the same image; `migrate` is a one-off Compose service under the `tools` profile.
 - DB path in containers is `/data/sylvie.db`, GIFs at `/data/gifs`; `./data` is bind-mounted.
 - Deploy script (`deploy/deploy.sh`) stops apps, runs the migration service, starts services with health checks, and rolls back to `.current_image` on failure.
