@@ -68,6 +68,42 @@ async def test_spa_fallback_for_client_routes(
     assert "Test frontend" in response.text
 
 
+async def test_client_routes_served_without_html_accept(
+    tmp_path: Path,
+    translator: Translator,
+) -> None:
+    web_dir = _build_web_dir(tmp_path)
+    transport = _app(tmp_path, translator, web_dir)
+
+    async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+        responses = {
+            "/": await client.get("/"),
+            "/privacy": await client.get("/privacy"),
+            "/privacy/": await client.get("/privacy/"),
+            "/terms": await client.get("/terms"),
+            "/terms/": await client.get("/terms/"),
+        }
+
+    for path, response in responses.items():
+        assert response.status_code == 200, path
+        assert "Test frontend" in response.text, path
+        assert response.headers["content-type"].startswith("text/html"), path
+
+
+async def test_client_route_head_without_html_accept(
+    tmp_path: Path,
+    translator: Translator,
+) -> None:
+    web_dir = _build_web_dir(tmp_path)
+    transport = _app(tmp_path, translator, web_dir)
+
+    async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+        response = await client.head("/terms")
+
+    assert response.status_code == 200
+    assert response.content == b""
+
+
 async def test_serves_static_asset(
     tmp_path: Path,
     translator: Translator,
