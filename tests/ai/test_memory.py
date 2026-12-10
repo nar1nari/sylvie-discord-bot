@@ -85,7 +85,8 @@ async def test_get_prompt_block(db_config: Config) -> None:
 
     block = await store.get_prompt_block("1:2")
 
-    assert "What have you remembered" in block
+    assert "<known_facts>" in block
+    assert "</known_facts>" in block
     assert "- likes tea" in block
 
 

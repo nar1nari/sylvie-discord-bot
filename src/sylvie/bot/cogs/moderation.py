@@ -7,6 +7,7 @@ from discord import app_commands
 from discord.ext import commands
 
 from sylvie import db
+from sylvie.ai import prompts
 from sylvie.bot.i18n import get_locale
 from sylvie.bot.i18n.loc_command import loc_command, loc_group, loc_sub
 from sylvie.bot.ui import embeds, modals, views
@@ -96,6 +97,24 @@ class Moderation(commands.Cog):
         await interaction.response.send_modal(
             modals.chatbot.AISettingsModal(
                 self.bot, self._get_agent(), get_locale(interaction)
+            )
+        )
+
+    @loc_sub(settings_ai, "customize")
+    @app_commands.checks.has_permissions(manage_guild=True)
+    async def settings_ai_customize(self, interaction: discord.Interaction) -> None:
+        assert interaction.guild is not None
+
+        async with db.session_factory() as session:
+            settings = await db.get_guild_settings(session, interaction.guild.id)
+            overrides = dict(settings.ai_prompt_overrides or {})
+
+        await interaction.response.send_modal(
+            modals.chatbot.PromptCustomizationModal(
+                self.bot,
+                self._get_agent(),
+                get_locale(interaction),
+                prompts.effective_values(overrides),
             )
         )
 

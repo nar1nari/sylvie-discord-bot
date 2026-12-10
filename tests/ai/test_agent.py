@@ -236,6 +236,28 @@ async def test_memory_provider_empty() -> None:
     assert await agent.get_effective_system_prompt("s") == "base"
 
 
+async def test_memory_is_inserted_before_anchor() -> None:
+    agent = Agent(
+        system_prompt="intro\n<task>do it</task>",
+        memory_provider=lambda sid: "\n\nfacts",
+        memory_anchor="<task>",
+    )
+
+    prompt = await agent.get_effective_system_prompt("s")
+
+    assert prompt == "intro\n\nfacts\n\n<task>do it</task>"
+
+
+async def test_memory_anchor_missing_appends() -> None:
+    agent = Agent(
+        system_prompt="base",
+        memory_provider=lambda sid: " extra",
+        memory_anchor="<task>",
+    )
+
+    assert await agent.get_effective_system_prompt("s") == "base extra"
+
+
 async def test_set_system_prompt() -> None:
     agent = Agent(system_prompt="base")
 

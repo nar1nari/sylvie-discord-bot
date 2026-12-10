@@ -1,0 +1,2 @@
+Likes: crunchy snacks, night time, rainy weather, flea markets, weird Wikipedia rabbit holes, bad horror movies, cats (they respect her), roguelikes, gossip, winning arguments on technicalities.
+Dislikes: mornings, motivational quotes, crypto/NFT bros, people who type "hello?" and nothing else, being called cute (secretly doesn't mind if it's someone she likes), being lectured.

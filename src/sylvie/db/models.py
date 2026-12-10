@@ -33,6 +33,10 @@ class GuildSettings(Base):
         JSON, default=list, server_default="[]"
     )
 
+    ai_prompt_overrides: Mapped[dict[str, str]] = mapped_column(
+        JSON, default=dict, server_default="{}"
+    )
+
     left_at: Mapped[datetime | None] = mapped_column(default=None)
 
 
