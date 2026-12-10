@@ -140,6 +140,16 @@ commands:
     footer:
       en: "ID: {id}\twidth: {width}\theight: {height}"
       ru: "ID: {id}\tширина: {width}\tвысота: {height}"
+  dog:
+    name:
+      en: dog
+      ru: собака
+    description:
+      en: Send an image of a dog
+      ru: Отправить картинку с собачкой
+    footer:
+      en: "ID: {id}\twidth: {width}\theight: {height}"
+      ru: "ID: {id}\tширина: {width}\tвысота: {height}"
   coin:
     name:
       en: coin

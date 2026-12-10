@@ -120,6 +120,40 @@ class Fun(commands.Cog):
         await interaction.followup.send(embed=embed)
 
     @loc_command()
+    async def dog(self, interaction: discord.Interaction) -> None:
+        locale = get_locale(interaction)
+        await interaction.response.defer()
+
+        data = await self.bot.http_client.get_json(
+            "https://api.thedogapi.com/v1/images/search",
+        )
+
+        if not isinstance(data, list) or not data or not isinstance(data[0], dict):
+            raise AppError("fetch_fail")
+
+        post = data[0]
+        url = post.get("url")
+
+        if not isinstance(url, str) or not url.startswith(("http://", "https://")):
+            raise AppError("fetch_fail")
+
+        embed = (
+            embeds.info()
+            .set_image(url=url)
+            .set_footer(
+                text=self.bot.t(
+                    "commands.dog.footer",
+                    id=post.get("id", "?"),
+                    width=post.get("width", "?"),
+                    height=post.get("height", "?"),
+                    locale=locale,
+                )
+            )
+        )
+
+        await interaction.followup.send(embed=embed)
+
+    @loc_command()
     @app_commands.choices(
         side=[
             app_commands.Choice(
