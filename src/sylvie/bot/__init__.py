@@ -16,6 +16,7 @@ from sylvie.db import close_db
 from sylvie.http import HTTPClient
 from sylvie.i18n import instance as catalog
 from sylvie.i18n.translator import Translator
+from sylvie.version import get_version
 
 log = logging.getLogger(__name__)
 
@@ -38,6 +39,7 @@ class Sylvie(commands.Bot):
         )
 
         self.config = config
+        self.version = get_version()
         self._internal: tuple[uvicorn.Server, asyncio.Task[None]] | None = None
 
     async def setup_hook(self) -> None:
