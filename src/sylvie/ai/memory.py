@@ -89,7 +89,13 @@ class MemoryStore:
         if not facts:
             return ""
         lines = "\n".join(f"- {f['fact']}" for f in facts)
-        return f"\n\n### What have you remembered from this chat:\n{lines}"
+        return (
+            "\n\n<known_facts>\n"
+            "Facts you have already remembered about this chat. Use them only when "
+            "relevant and never list or recite them unprompted.\n"
+            f"{lines}\n"
+            "</known_facts>"
+        )
 
 
 def create_remember_tool(store: MemoryStore) -> Tool:

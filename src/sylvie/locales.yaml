@@ -84,6 +84,44 @@ commands:
         api_key:
           en: API key
           ru: API ключ
+      customize:
+        name:
+          en: customize
+          ru: промпт
+        description:
+          en: Customize Sylvie's prompt for this server
+          ru: Настроить промпт Сильви для сервера
+        title:
+          en: Sylvie prompt customization
+          ru: Настройка промпта Сильви
+        placeholder:
+          en: "Empty = default"
+          ru: "Пусто = по умолчанию"
+        hint:
+          en: Leave empty to reset defaults.
+          ru: Оставьте пустым чтобы сбросить.
+        saved_title:
+          en: Settings saved
+          ru: Настройки сохранены
+        saved_desc:
+          en: Sylvie's prompt customization has been saved.
+          ru: Настройки промпта Сильви сохранены.
+        blocks:
+          appearance:
+            en: Appearance
+            ru: Внешность
+          personality:
+            en: Personality
+            ru: Характер
+          likes_and_dislikes:
+            en: Likes and dislikes
+            ru: Что любит и не любит
+          speech_style:
+            en: Speech style
+            ru: Стиль речи
+          example_messages:
+            en: Example messages
+            ru: Примеры сообщений
       reset:
         name:
           en: reset

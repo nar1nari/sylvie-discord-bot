@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from importlib.resources import files
 from math import ceil
 from typing import TYPE_CHECKING, Any
 
@@ -9,6 +8,7 @@ from discord import app_commands
 from discord.ext import commands
 
 from sylvie import db
+from sylvie.ai import prompts
 from sylvie.ai.agent import Agent
 from sylvie.ai.attachments import attachment_to_part
 from sylvie.ai.client import AIError
@@ -25,9 +25,7 @@ if TYPE_CHECKING:
     from sylvie.bot import Sylvie
 
 
-SYSTEM_PROMPT = (
-    files("sylvie").joinpath("prompts", "sylvie.md").read_text(encoding="utf-8")
-)
+DEFAULT_SYSTEM_PROMPT = prompts.render_prompt()
 
 
 def _text(text: str) -> dict[str, Any]:
@@ -63,14 +61,20 @@ class Chatbot(commands.Cog):
         self.bot = bot
         self.store = MemoryStore()
         self.agent = Agent(
-            system_prompt=SYSTEM_PROMPT,
+            system_prompt=DEFAULT_SYSTEM_PROMPT,
             tools=[create_remember_tool(self.store)],
             memory_provider=self.store.get_prompt_block,
+            memory_anchor="<task>",
         )
 
     async def _get_settings(self, guild_id: int) -> GuildSettings | None:
         async with db.session_factory() as session:
             return await session.get(GuildSettings, guild_id)
+
+    @staticmethod
+    def _system_prompt(settings: GuildSettings | None) -> str:
+        overrides = settings.ai_prompt_overrides if settings is not None else None
+        return prompts.render_prompt(overrides)
 
     @staticmethod
     def _config_from(s: GuildSettings | None) -> AIConfig | None:
@@ -106,10 +110,14 @@ class Chatbot(commands.Cog):
         ):
             raise AppError("ai_not_allowed")
 
-    async def _chat(self, ctx_or_msg, config: AIConfig, prompt) -> str:
+    async def _chat(
+        self, ctx_or_msg, config: AIConfig, prompt, system_prompt: str
+    ) -> str:
         session_id = self._build_session_id(ctx_or_msg.guild, ctx_or_msg.channel)
         try:
-            return await self.agent.chat(session_id, config, prompt)
+            return await self.agent.chat(
+                session_id, config, prompt, system_prompt=system_prompt
+            )
         except AIError as e:
             raise AppError(e.code) from e
 
@@ -219,7 +227,9 @@ class Chatbot(commands.Cog):
             )
 
             async with message.channel.typing():
-                response = await self._chat(message, config, prompt)
+                response = await self._chat(
+                    message, config, prompt, self._system_prompt(settings)
+                )
         except AppError as error:
             await self.bot.error_handler.handle(message, error)
             return
@@ -254,7 +264,9 @@ class Chatbot(commands.Cog):
         )
 
         async with ctx.typing():
-            response = await self._chat(ctx, config, prompt)
+            response = await self._chat(
+                ctx, config, prompt, self._system_prompt(settings)
+            )
 
         await self._send_response(ctx, response, locale)
 
