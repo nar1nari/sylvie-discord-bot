@@ -24,7 +24,8 @@ Use `/help` to browse every command available in your server.
   from Safebooru or Rule34.
 - **Roleplay** — hug, kiss, bite, lick, pat, and sleep with GIFs served by the
   bot's API.
-- **Moderation** — clear messages and configure verious server settings.
+- **Moderation** — clear messages.
+- **Configuration** — tailor features of the bot with your server's needs.
 - **Localization** — the bot is available in English and Russian.
 
 ## Report a bug

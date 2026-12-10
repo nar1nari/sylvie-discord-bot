@@ -14,7 +14,7 @@ if TYPE_CHECKING:
     from sylvie.bot import Sylvie
 
 
-class Info(commands.Cog):
+class Information(commands.Cog):
     def __init__(self, bot: Sylvie) -> None:
         self.bot = bot
         self._command_ids: dict[str, int] = {}
@@ -66,4 +66,4 @@ class Info(commands.Cog):
 
 
 async def setup(bot: Sylvie) -> None:
-    await bot.add_cog(Info(bot))
+    await bot.add_cog(Information(bot))
