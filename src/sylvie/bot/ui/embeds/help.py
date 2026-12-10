@@ -17,13 +17,14 @@ ITEMS_PER_PAGE = 5
 
 CATEGORY_EMOJIS: dict[str, str] = {
     "fun": "party",
-    "info": "info",
+    "information": "info",
     "roleplay": "masks",
     "utilities": "utilities",
     "chatbot": "chatbot",
     "music": "music",
     "birthday": "cake",
     "moderation": "law",
+    "settings": "settings",
 }
 
 

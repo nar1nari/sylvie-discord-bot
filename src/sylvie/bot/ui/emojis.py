@@ -65,6 +65,7 @@ class Emojis(EmojiRegistry):
     MUSIC = AppEmoji("🎵")
     CAKE = AppEmoji("🎂")
     LAW = AppEmoji("⚖️")
+    SETTINGS = AppEmoji("⚙️")
 
     WARNING = AppEmoji("⚠️")
     SUCCESS = AppEmoji("✅")
