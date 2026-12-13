@@ -14,9 +14,47 @@ commands:
         description:
           en: Number of messages to delete
           ru: Количество сообщений для удаления
+      reason:
+        name:
+          en: reason
+          ru: причина
+        description:
+          en: Reason for message deletion
+          ru: Причина удаления сообщений
     deleted:
       en: "{amount} messages deleted."
       ru: "Удалено {amount} сообщений."
+  kick:
+    name:
+      en: kick
+      ru: кик
+    description:
+      en: Kick a member from the server
+      ru: Выгнать участника с сервера
+    params:
+      member:
+        name:
+          en: member
+          ru: участник
+        description:
+          en: Member to be kicked
+          ru: Участник, которого нужно выгнать
+      reason:
+        name:
+          en: reason
+          ru: причина
+        description:
+          en: Reason for the kick
+          ru: Причина кика
+    title:
+      en: Member expelled
+      ru: Участник исключён
+    desc_reason:
+      en: "Member {member} has been removed from the server for the following reason: *{reason}*."
+      ru: Участник {member} выгнан с сервера по причине *{reason}*.
+    desc_no_reason:
+      en: Member {member} has been kicked from the server.
+      ru: Участник {member} выгнан с сервера.
   settings:
     name:
       en: settings
@@ -836,6 +874,19 @@ errors:
     ru: |-
       Используемая ИИ модель больше не работает.
       Попросите Администратора установить модель через `/settings ai model`.
+  mod_self:
+    en: You can't perform this action on yourself.
+    ru: Нельзя совершить это действие с собой.
+  mod_owner:
+    en: This action can't be performed on the server owner.
+    ru: Нельзя совершить это действие с владельцем сервера.
+  mod_me:
+    en: You can't perform this action on me.
+    ru: Нельзя совершить это действие со мной.
+  mod_role_greater:
+    en: You can't perform this action on a member whose rank is higher than yours.
+    ru: Нельзя совершить это действие с участником, чей ранг выше вашего.
+
 web:
   meta:
     title:
