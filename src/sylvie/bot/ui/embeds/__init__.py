@@ -8,6 +8,7 @@ from sylvie.bot.ui.emojis import Emojis
 from . import birthday as birthday
 from . import chatbot as chatbot
 from . import help as help
+from . import moderation as moderation
 from . import music as music
 
 
