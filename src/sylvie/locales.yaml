@@ -14,9 +14,260 @@ commands:
         description:
           en: Number of messages to delete
           ru: Количество сообщений для удаления
+      reason:
+        name:
+          en: reason
+          ru: причина
+        description:
+          en: Reason for message deletion
+          ru: Причина удаления сообщений
     deleted:
       en: "{amount} messages deleted."
       ru: "Удалено {amount} сообщений."
+  kick:
+    name:
+      en: kick
+      ru: кик
+    description:
+      en: Kick a member from the server
+      ru: Выгнать участника с сервера
+    params:
+      member:
+        name:
+          en: member
+          ru: участник
+        description:
+          en: Member to be kicked
+          ru: Участник, которого нужно выгнать
+      reason:
+        name:
+          en: reason
+          ru: причина
+        description:
+          en: Reason for the kick
+          ru: Причина кика
+    title:
+      en: Member expelled
+      ru: Участник исключён
+    desc:
+      en: Member {member} has been kicked from the server.
+      ru: Участник {member} выгнан с сервера.
+  ban:
+    name:
+      en: ban
+      ru: бан
+    description:
+      en: Ban a member from the server
+      ru: Забанить участника на сервере
+    params:
+      member:
+        name:
+          en: member
+          ru: участник
+        description:
+          en: Member to be banned
+          ru: Участник, которого нужно забанить
+      duration:
+        name:
+          en: duration
+          ru: длительность
+        description:
+          en: "Ban duration, e.g. 1d or 2h30m. Empty = permanent"
+          ru: "Длительность бана, например 1d или 2h30m. Пусто = навсегда"
+      reason:
+        name:
+          en: reason
+          ru: причина
+        description:
+          en: Reason for the ban
+          ru: Причина бана
+    title:
+      en: Member banned
+      ru: Участник забанен
+    desc:
+      en: Member {member} has been banned.
+      ru: Участник {member} забанен.
+  unban:
+    name:
+      en: unban
+      ru: разбан
+    description:
+      en: Unban a member from the server
+      ru: Разбанить участника на сервере
+    params:
+      member:
+        name:
+          en: member
+          ru: участник
+        description:
+          en: Banned member to unban
+          ru: Забаненный участник, которого нужно разбанить
+      reason:
+        name:
+          en: reason
+          ru: причина
+        description:
+          en: Reason for the unban
+          ru: Причина разбана
+    title:
+      en: Member unbanned
+      ru: Участник разбанен
+    desc:
+      en: Member {member} has been unbanned.
+      ru: Участник {member} разбанен.
+  mute:
+    name:
+      en: mute
+      ru: мут
+    description:
+      en: Time out a member
+      ru: Выдать участнику тайм-аут
+    params:
+      member:
+        name:
+          en: member
+          ru: участник
+        description:
+          en: Member to mute
+          ru: Участник, которому нужно выдать мут
+      duration:
+        name:
+          en: duration
+          ru: длительность
+        description:
+          en: "Mute duration, e.g. 10m or 2h. Maximum 28 days"
+          ru: "Длительность мута, например 10m или 2h. Максимум 28 дней"
+      reason:
+        name:
+          en: reason
+          ru: причина
+        description:
+          en: Reason for the mute
+          ru: Причина мута
+    title:
+      en: Member muted
+      ru: Участник заглушён
+    desc:
+      en: Member {member} has been muted until {expires}.
+      ru: Участник {member} заглушён до {expires}.
+  unmute:
+    name:
+      en: unmute
+      ru: размут
+    description:
+      en: Remove a member's timeout
+      ru: Снять с участника тайм-аут
+    params:
+      member:
+        name:
+          en: member
+          ru: участник
+        description:
+          en: Member to unmute
+          ru: Участник, с которого нужно снять мут
+    title:
+      en: Member unmuted
+      ru: Мут снят
+    desc:
+      en: Member {member} is no longer muted.
+      ru: Участник {member} больше не заглушён.
+  warn:
+    name:
+      en: warn
+      ru: пред
+    description:
+      en: Warn a member
+      ru: Выдать предупреждение участнику
+    params:
+      member:
+        name:
+          en: member
+          ru: участник
+        description:
+          en: Member to warn
+          ru: Участник, которому нужно выдать предупреждение
+      duration:
+        name:
+          en: duration
+          ru: длительность
+        description:
+          en: "How long the warning stays active, e.g. 7d. Empty = forever"
+          ru: "Сколько времени предупреждение будет активным, например 7d. Пусто = навсегда"
+      reason:
+        name:
+          en: reason
+          ru: причина
+        description:
+          en: Reason for the warning
+          ru: Причина предупреждения
+    title:
+      en: Warning issued
+      ru: Предупреждение выдано
+    desc:
+      en: Member {member} received warning.
+      ru: Участник {member} получил предупреждение.
+  warns:
+    name:
+      en: warns
+      ru: преды
+    description:
+      en: Show a member's active warnings
+      ru: Показать активные предупреждения участника
+    params:
+      member:
+        name:
+          en: member
+          ru: участник
+        description:
+          en: Member whose warnings to show
+          ru: Участник, чьи предупреждения нужно показать
+    title:
+      en: Warnings for {user}
+      ru: Предупреждения {user}
+    item:
+      en: |-
+        **#{id}** — {reason}
+        By {moderator} • {created} • Expires {expires}
+      ru: |-
+        **#{id}** — {reason}
+        От {moderator} • {created} • Истекает {expires}
+    forever:
+      en: never
+      ru: никогда
+    empty:
+      en: No active warnings.
+      ru: Активных предупреждений нет.
+  remwarn:
+    name:
+      en: remwarn
+      ru: снятьпред
+    description:
+      en: Remove a warning by its number
+      ru: Удалить предупреждение по его номеру
+    params:
+      warn_id:
+        name:
+          en: warn_id
+          ru: номер
+        description:
+          en: Number of the warning to remove
+          ru: Номер предупреждения, которое нужно удалить
+    title:
+      en: Warning removed
+      ru: Предупреждение удалено
+    desc:
+      en: "Warning #{id} has been removed."
+      ru: "Предупреждение #{id} удалено."
+  moderation:
+    no_reason:
+      en: No reason provided.
+      ru: Причина не указана.
+    reason:
+      en: "**Reason:** {reason}"
+      ru: "**Причина:** {reason}"
+    expires:
+      en: "**Expiring:** {expires}"
+      ru: "**Истекает:** {expires}"
   settings:
     name:
       en: settings
@@ -716,6 +967,21 @@ errors:
   clear_unsupported_channel:
     en: I cannot clear the messages in this channel.
     ru: Не могу очистить сообщения в этом канале.
+  invalid_duration:
+    en: "Invalid duration `{value}`. Try something like `10m`, `2h30m`, or `1d`."
+    ru: "Неверная длительность `{value}`. Попробуйте, например, `10m`, `2h30m` или `1d`."
+  mute_too_long:
+    en: The maximum mute duration is {days} days.
+    ru: Максимальная длительность мута — {days} дней.
+  not_muted:
+    en: Member {member} is not muted.
+    ru: Участник {member} не заглушён.
+  not_banned:
+    en: Member `{member}` is not banned.
+    ru: Участник `{member}` не забанен.
+  warn_not_found:
+    en: "Warning #{warn_id} was not found."
+    ru: "Предупреждение #{warn_id} не найдено."
   booru_not_found:
     en: "Nothing with those tags."
     ru: "По этим тегам ничего нет."
@@ -836,6 +1102,19 @@ errors:
     ru: |-
       Используемая ИИ модель больше не работает.
       Попросите Администратора установить модель через `/settings ai model`.
+  mod_self:
+    en: You can't perform this action on yourself.
+    ru: Нельзя совершить это действие с собой.
+  mod_owner:
+    en: This action can't be performed on the server owner.
+    ru: Нельзя совершить это действие с владельцем сервера.
+  mod_me:
+    en: You can't perform this action on me.
+    ru: Нельзя совершить это действие со мной.
+  mod_role_greater:
+    en: You can't perform this action on a member whose rank is higher than yours.
+    ru: Нельзя совершить это действие с участником, чей ранг выше вашего.
+
 web:
   meta:
     title:
