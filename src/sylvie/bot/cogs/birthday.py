@@ -177,10 +177,7 @@ class Birthday(commands.Cog):
             return
 
         view = PaginatorView(self.bot, pages, author_id=interaction.user.id)
-        await interaction.response.send_message(
-            embed=pages[0], view=view, ephemeral=True
-        )
-        view.message = await interaction.original_response()
+        await view.send(interaction, embed=pages[0], ephemeral=True)
 
     @tasks.loop(minutes=NOTIFY_INTERVAL_MINUTES)
     async def check_birthdays(self) -> None:

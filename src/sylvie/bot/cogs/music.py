@@ -375,10 +375,7 @@ class Music(commands.Cog):
             for p in range(total_pages)
         ]
         view = PaginatorView(self.bot, pages, author_id=interaction.user.id)
-        await interaction.response.send_message(
-            embed=pages[0], view=view, ephemeral=True
-        )
-        view.message = await interaction.original_response()
+        await view.send(interaction, embed=pages[0], ephemeral=True)
 
     @loc_sub(music)
     async def stop(self, interaction: discord.Interaction) -> None:

@@ -60,9 +60,7 @@ class Information(commands.Cog):
             self.bot, locale, await self._get_command_ids()
         )
         view = views.help.HelpView(self.bot, interaction.user.id, locale, categories)
-        view.message = await interaction.followup.send(
-            embed=view.show_main(), view=view, ephemeral=True, wait=True
-        )
+        await view.send(interaction, embed=view.show_main(), ephemeral=True)
 
 
 async def setup(bot: Sylvie) -> None:

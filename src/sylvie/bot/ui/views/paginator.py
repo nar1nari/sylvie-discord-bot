@@ -22,9 +22,11 @@ class PaginatorView(OwnedView):
     ) -> None:
         super().__init__(bot, author_id, timeout=timeout)
         self.pages = pages
-        self.author_id = author_id
         self.current = 0
         self._update_buttons()
+
+    async def interaction_check(self, interaction: discord.Interaction) -> bool:
+        return self.author_id is None or interaction.user.id == self.author_id
 
     def _update_buttons(self) -> None:
         self.first_page.disabled = self.current == 0

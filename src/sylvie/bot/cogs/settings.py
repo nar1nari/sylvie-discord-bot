@@ -114,13 +114,14 @@ class Settings(commands.Cog):
             channel_ids, role_ids = list(s.ai_channel_ids), list(s.ai_role_ids)
 
         locale = get_locale(interaction)
-        await interaction.response.send_message(
+        view = views.chatbot.AIAccessView(
+            self.bot, interaction.user.id, channel_ids, role_ids, locale
+        )
+        await view.send(
+            interaction,
             embed=embeds.info(
                 self.bot.t("commands.settings.ai.access.title", locale),
                 self.bot.t("commands.settings.ai.access.desc", locale),
-            ),
-            view=views.chatbot.AIAccessView(
-                self.bot, interaction.user.id, channel_ids, role_ids, locale
             ),
             ephemeral=True,
         )
