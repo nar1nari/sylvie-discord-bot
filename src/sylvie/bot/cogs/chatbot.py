@@ -317,8 +317,7 @@ class Chatbot(commands.Cog):
             return await interaction.followup.send(embed=pages[0], ephemeral=True)
 
         view = PaginatorView(self.bot, pages, author_id=interaction.user.id)
-        await interaction.followup.send(embed=pages[0], view=view, ephemeral=True)
-        view.message = await interaction.original_response()
+        await view.send(interaction, embed=pages[0], ephemeral=True)
 
     @loc_command()
     @app_commands.guild_only()

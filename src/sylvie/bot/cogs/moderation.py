@@ -638,9 +638,7 @@ class Moderation(commands.Cog):
         if view is None:
             await interaction.followup.send(embed=pages[0], ephemeral=True)
         else:
-            view.message = await interaction.followup.send(
-                embed=pages[0], view=view, ephemeral=True, wait=True
-            )
+            await view.send(interaction, embed=pages[0], ephemeral=True)
 
     @loc_command()
     @app_commands.checks.has_permissions(moderate_members=True)
