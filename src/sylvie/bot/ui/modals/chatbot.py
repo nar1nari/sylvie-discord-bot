@@ -9,7 +9,8 @@ from sylvie.ai import prompts
 from sylvie.ai.agent import Agent
 from sylvie.ai.client import AIError, chat_completion
 from sylvie.ai.providers import PROVIDERS, AIConfig
-from sylvie.bot.ui import embeds
+from sylvie.bot.ui import components
+from sylvie.bot.ui.views.base import send_card
 from sylvie.exceptions import AppError
 
 from .base import BaseModal
@@ -81,10 +82,13 @@ class AISettingsModal(BaseModal):
 
         self.agent.reset_guild(interaction.guild_id)
 
-        await interaction.followup.send(
-            embed=embeds.success(
-                self.bot.t("commands.settings.ai.model.saved", self.locale),
-                f"{PROVIDERS[provider].label} · {model}",
+        await send_card(
+            interaction,
+            components.settings.ai_model_saved_card(
+                self.bot,
+                PROVIDERS[provider].label,
+                model,
+                self.locale,
             ),
             ephemeral=True,
         )
@@ -132,14 +136,13 @@ class PromptCustomizationModal(BaseModal):
 
         self.agent.reset_guild(interaction.guild_id)
 
-        await interaction.followup.send(
-            embed=embeds.success(
-                title=self.bot.t(
-                    "commands.settings.ai.customize.saved_title", self.locale
-                ),
-                description=self.bot.t(
-                    "commands.settings.ai.customize.saved_desc", self.locale
-                ),
+        await send_card(
+            interaction,
+            components.settings.ai_customize_saved_card(
+                self.bot,
+                list(overrides),
+                len(prompts.CUSTOMIZABLE_BLOCKS),
+                self.locale,
             ),
             ephemeral=True,
         )

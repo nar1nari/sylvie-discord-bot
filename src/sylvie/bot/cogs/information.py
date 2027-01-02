@@ -8,7 +8,8 @@ from discord.ext import commands
 
 from sylvie.bot.i18n import get_locale
 from sylvie.bot.i18n.loc_command import loc_command
-from sylvie.bot.ui import embeds, views
+from sylvie.bot.ui import components, views
+from sylvie.bot.ui.views.base import CardView
 
 if TYPE_CHECKING:
     from sylvie.bot import Sylvie
@@ -37,30 +38,33 @@ class Information(commands.Cog):
         locale = get_locale(interaction)
 
         start = time.perf_counter()
-        embed = embeds.warning(description=self.bot.t("commands.ping.pinging", locale))
-        await interaction.response.send_message(embed=embed, ephemeral=True)
+        card = components.warning(
+            title=self.bot.t("commands.ping.pinging_title", locale),
+            description=self.bot.t("commands.ping.pinging_desc", locale),
+        )
+        await interaction.response.send_message(view=CardView(card), ephemeral=True)
         rest_ms = (time.perf_counter() - start) * 1000
 
         ws_ms = self.bot.latency * 1000
 
-        embed = embeds.success(
+        card = components.success(
             title=self.bot.t("commands.ping.title", locale),
             description=(
                 f"**WebSocket** `{ws_ms:.1f} ms`\n**REST**      `{rest_ms:.1f} ms`"
             ),
         )
-        await interaction.edit_original_response(embed=embed)
+        await interaction.edit_original_response(view=CardView(card))
 
     @loc_command()
     async def help(self, interaction: discord.Interaction) -> None:
         await interaction.response.defer(ephemeral=True)
         locale = get_locale(interaction)
 
-        categories = await embeds.help.collect_categories(
+        categories = await components.help.collect_categories(
             self.bot, locale, await self._get_command_ids()
         )
         view = views.help.HelpView(self.bot, interaction.user.id, locale, categories)
-        await view.send(interaction, embed=view.show_main(), ephemeral=True)
+        await view.send(interaction, ephemeral=True)
 
 
 async def setup(bot: Sylvie) -> None:

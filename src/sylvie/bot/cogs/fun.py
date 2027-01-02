@@ -11,7 +11,8 @@ from discord.ext import commands
 
 from sylvie.bot.i18n import get_locale
 from sylvie.bot.i18n.loc_command import loc_command
-from sylvie.bot.ui import embeds
+from sylvie.bot.ui import components
+from sylvie.bot.ui.views.base import CardView, send_card
 from sylvie.exceptions import AppError
 from sylvie.services.booru import BooruClient
 
@@ -58,32 +59,25 @@ class Fun(commands.Cog):
         if post is None:
             raise AppError("booru_not_found")
 
-        embed = (
-            embeds.info()
-            .set_image(url=post.file_url)
-            .set_footer(
-                text=textwrap.shorten(
-                    post.tags,
-                    2048,
-                    placeholder="…",
-                )
-            )
-        )
-
-        view = discord.ui.View()
-
+        link_label = None
+        link_url = None
         if post.source.startswith(("http://", "https://")):
-            view.add_item(
-                discord.ui.Button(
-                    label=self.bot.t(
-                        "commands.safebooru.source", get_locale(interaction)
-                    ),
-                    url=post.source,
-                    style=discord.ButtonStyle.link,
-                )
+            link_label = self.bot.t(
+                "commands.safebooru.source", get_locale(interaction)
             )
+            link_url = post.source
 
-        await interaction.followup.send(embed=embed, view=view)
+        card = components.media.media_card(
+            post.file_url,
+            footer=textwrap.shorten(
+                post.tags,
+                2048,
+                placeholder="…",
+            ),
+            link_label=link_label,
+            link_url=link_url,
+        )
+        await interaction.followup.send(view=CardView(card))
 
     @loc_command()
     async def cat(self, interaction: discord.Interaction) -> None:
@@ -103,21 +97,17 @@ class Fun(commands.Cog):
         if not isinstance(url, str) or not url.startswith(("http://", "https://")):
             raise AppError("fetch_fail")
 
-        embed = (
-            embeds.info()
-            .set_image(url=url)
-            .set_footer(
-                text=self.bot.t(
-                    "commands.cat.footer",
-                    id=post.get("id", "?"),
-                    width=post.get("width", "?"),
-                    height=post.get("height", "?"),
-                    locale=locale,
-                )
-            )
+        card = components.media.media_card(
+            url,
+            footer=self.bot.t(
+                "commands.cat.footer",
+                id=post.get("id", "?"),
+                width=post.get("width", "?"),
+                height=post.get("height", "?"),
+                locale=locale,
+            ),
         )
-
-        await interaction.followup.send(embed=embed)
+        await send_card(interaction, card)
 
     @loc_command()
     async def dog(self, interaction: discord.Interaction) -> None:
@@ -137,21 +127,17 @@ class Fun(commands.Cog):
         if not isinstance(url, str) or not url.startswith(("http://", "https://")):
             raise AppError("fetch_fail")
 
-        embed = (
-            embeds.info()
-            .set_image(url=url)
-            .set_footer(
-                text=self.bot.t(
-                    "commands.dog.footer",
-                    id=post.get("id", "?"),
-                    width=post.get("width", "?"),
-                    height=post.get("height", "?"),
-                    locale=locale,
-                )
-            )
+        card = components.media.media_card(
+            url,
+            footer=self.bot.t(
+                "commands.dog.footer",
+                id=post.get("id", "?"),
+                width=post.get("width", "?"),
+                height=post.get("height", "?"),
+                locale=locale,
+            ),
         )
-
-        await interaction.followup.send(embed=embed)
+        await send_card(interaction, card)
 
     @loc_command()
     @app_commands.choices(
@@ -181,15 +167,13 @@ class Fun(commands.Cog):
             "commands.coin.right" if side == correct else "commands.coin.wrong"
         )
 
-        if side == correct:
-            embed = embeds.success()
-        else:
-            embed = embeds.error()
+        builder = components.success if side == correct else components.error
+        card = builder(
+            title=self.bot.t(outcome_key, locale),
+            description=msg,
+        )
 
-        embed.title = self.bot.t(outcome_key, locale)
-        embed.description = msg
-
-        await interaction.response.send_message(embed=embed)
+        await interaction.response.send_message(view=CardView(card))
 
     @loc_command()
     async def safebooru(

@@ -5,12 +5,6 @@ from discord import Colour
 
 from sylvie.bot.ui.emojis import Emojis
 
-from . import birthday as birthday
-from . import chatbot as chatbot
-from . import help as help
-from . import moderation as moderation
-from . import music as music
-
 
 def _base(
     color: Colour,
@@ -64,3 +58,6 @@ def warning(
     )
     e.set_thumbnail(url=Emojis.url("sylv_hushed", size=256))
     return e
+
+
+from . import music as music

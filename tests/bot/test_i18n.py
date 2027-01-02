@@ -69,7 +69,7 @@ def test_locale_from_message_without_guild() -> None:
 
 async def test_discord_translator_translates(translator: Translator) -> None:
     discord_translator = DiscordTranslator(translator)
-    string = SimpleNamespace(extras={"key": "commands.ping.pinging"}, message="x")
+    string = SimpleNamespace(extras={"key": "commands.ping.pinging_title"}, message="x")
 
     result = await discord_translator.translate(
         string,  # type: ignore[arg-type]  # ty: ignore[invalid-argument-type]
@@ -118,7 +118,7 @@ async def test_discord_translator_real_keys(
     translator: Translator, locale: str
 ) -> None:
     discord_translator = DiscordTranslator(translator)
-    string = SimpleNamespace(extras={"key": "commands.ping.pinging"}, message="x")
+    string = SimpleNamespace(extras={"key": "commands.ping.pinging_title"}, message="x")
 
     result = await discord_translator.translate(
         string,  # type: ignore[arg-type]  # ty: ignore[invalid-argument-type]
