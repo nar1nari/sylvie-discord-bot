@@ -19,11 +19,24 @@ class AIError(Exception):
         super().__init__(code)
 
 
+def _is_mapped(model: str) -> bool:
+    try:
+        model_name, provider, _, _ = litellm.get_llm_provider(model)
+    except Exception:  # noqa: BLE001
+        return False
+    return any(
+        candidate in litellm.model_cost
+        for candidate in (model, model_name, f"{provider}/{model_name}")
+    )
+
+
 def _supports(check, model: str) -> bool:
+    if not _is_mapped(model):
+        return True
     try:
         return bool(check(model=model))
     except Exception:  # noqa: BLE001
-        return False
+        return True
 
 
 def check_capabilities(
