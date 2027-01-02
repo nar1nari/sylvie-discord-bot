@@ -343,6 +343,9 @@ commands:
         placeholder:
           en: "Empty = default model"
           ru: "Пусто = модель по умолчанию"
+        model_hint:
+          en: "OpenRouter models use owner/model, e.g. deepseek/deepseek-v4.1-flash"
+          ru: "Модели OpenRouter указываются как владелец/модель, например deepseek/deepseek-v4.1-flash"
         saved:
           en: AI model settings saved.
           ru: Настройки ИИ-модели сохранены.

@@ -7,7 +7,7 @@ import discord
 from sylvie import db
 from sylvie.ai import prompts
 from sylvie.ai.agent import Agent
-from sylvie.ai.client import AIError, chat_completion
+from sylvie.ai.client import AIError, chat_completion, check_capabilities
 from sylvie.ai.providers import PROVIDERS, AIConfig
 from sylvie.bot.ui import components
 from sylvie.bot.ui.views.base import send_card
@@ -47,6 +47,7 @@ class AISettingsModal(BaseModal):
         self.add_item(
             discord.ui.Label(
                 text=bot.t("commands.settings.ai.model.model", locale),
+                description=bot.t("commands.settings.ai.model.model_hint", locale),
                 component=self.model,
             )
         )
@@ -71,6 +72,7 @@ class AISettingsModal(BaseModal):
                 [{"role": "user", "content": "ping"}],
                 max_tokens=16,
             )
+            check_capabilities(config, images=False, pdf=False, tools=True)
         except AIError as e:
             raise AppError(e.code)
 
