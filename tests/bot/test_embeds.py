@@ -1,7 +1,9 @@
 from __future__ import annotations
 
-from sylvie.bot.ui.embeds import chatbot as ce
-from sylvie.bot.ui.embeds import help as he
+import discord
+import pytest
+
+from sylvie.bot.ui import embeds
 from sylvie.bot.ui.embeds import music as me
 from sylvie.services.music import Track
 
@@ -40,7 +42,7 @@ def test_track_link() -> None:
     assert "https://youtu.be/x" in link
 
 
-def test_thumbnail_fallback(monkeypatch) -> None:
+def test_thumbnail_fallback(monkeypatch: pytest.MonkeyPatch) -> None:
     track = Track(url="u", title="t", requester=Requester(), thumbnail=None)  # type: ignore[arg-type]  # ty: ignore[invalid-argument-type]
     monkeypatch.setattr(
         me.Emojis, "url", classmethod(lambda cls, name, size=128: "fallback")
@@ -54,125 +56,72 @@ def test_track_embed(fake_bot) -> None:
 
     assert embed.title is not None
     assert "Title" in embed.title
+    assert embed.url == "https://youtu.be/x"
+    assert embed.description is not None
+    assert embed.thumbnail.url == "https://thumb"
     assert embed.footer.text is not None
     assert "user" in embed.footer.text
+    assert embed.footer.icon_url == "https://avatar"
+    fields = {field.name or "": field.value or "" for field in embed.fields}
+    assert any("Author" in name for name in fields)
+    assert any("1:05" in value for value in fields.values())
+
+
+def test_track_embed_without_author_or_duration(
+    fake_bot, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(
+        me.Emojis,
+        "url",
+        classmethod(lambda cls, name, size=128: "https://fallback"),
+    )
+    track = Track(
+        url="https://youtu.be/x",
+        title="Title",
+        requester=Requester(),  # type: ignore[arg-type]  # ty: ignore[invalid-argument-type]
+        duration=None,
+        author=None,
+        thumbnail=None,
+    )
+
+    embed = me.track_embed(fake_bot, track, locale="en")
+
+    assert embed.fields == []
+    assert embed.thumbnail.url == "https://fallback"
 
 
 def test_playlist_embed(fake_bot) -> None:
     embed = me.playlist_embed(fake_bot, [_track()], "https://url", locale="en")
 
     assert embed.title is not None
+    assert "Playlist" in embed.title
     assert embed.url == "https://url"
+    assert embed.thumbnail.url == "https://thumb"
+    assert embed.footer.text is not None
+    assert "user" in embed.footer.text
 
 
-def test_queue_embed_with_current(fake_bot) -> None:
-    embed, pages = me.queue_embed(
-        fake_bot, [_track(), _track("https://b")], _track(), "en", 0
+def test_semantic_embeds(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(
+        embeds.Emojis,
+        "url",
+        classmethod(lambda cls, name, size=128: f"https://emoji/{name}"),
     )
 
-    assert pages == 1
-    assert embed.description is not None
-    assert "Title" in embed.description
+    success = embeds.success("Done", "Description")
+    assert success.color == discord.Colour.brand_green()
+    assert success.title == f"{embeds.Emojis.SUCCESS}  Done"
+    assert success.thumbnail.url == "https://emoji/sylv_like"
 
+    error = embeds.error("Oops", "Bad")
+    assert error.color == discord.Colour.brand_red()
+    assert error.thumbnail.url == "https://emoji/sylv_thinking"
 
-def test_queue_embed_empty(fake_bot) -> None:
-    embed, pages = me.queue_embed(fake_bot, [], None, "en", 0)
+    warning = embeds.warning("Careful", "Hmm")
+    assert warning.color == discord.Colour.yellow()
+    assert warning.thumbnail.url == "https://emoji/sylv_hushed"
 
-    assert pages == 1
-    assert embed.description
-
-
-def test_queue_embed_pagination(fake_bot) -> None:
-    tracks = [_track(f"https://{i}") for i in range(25)]
-
-    embed, pages = me.queue_embed(fake_bot, tracks, None, "en", 0)
-
-    assert pages == 3
-    assert embed.description is not None
-
-
-def test_chunks() -> None:
-    assert he._chunks(["a", "b"], limit=5) == ["a  b"]
-    assert he._chunks(["aaaa", "bbbb", "cccc"], limit=6) == ["aaaa", "bbbb", "cccc"]
-
-
-def test_page_count_and_commands() -> None:
-    category = he.HelpCategory(
-        name="Fun",
-        emoji="x",
-        emoji_key="party",
-        commands=[
-            he.HelpCommand(
-                name=f"/c{i}",
-                mention=f"`/c{i}`",
-                description="d",
-                params=[],
-                nsfw=False,
-                guild_only=False,
-                permissions=None,
-            )
-            for i in range(7)
-        ],
-    )
-
-    assert he.page_count(category) == 2
-    assert [c.name for c in he.page_commands(category, 0)] == [
-        "/c0",
-        "/c1",
-        "/c2",
-        "/c3",
-        "/c4",
-    ]
-    assert [c.name for c in he.page_commands(category, 1)] == ["/c5", "/c6"]
-
-
-def test_main_and_category_embeds(fake_bot) -> None:
-    command = he.HelpCommand(
-        name="/ping",
-        mention="`/ping`",
-        description="Ping",
-        params=[],
-        nsfw=False,
-        guild_only=False,
-        permissions=None,
-    )
-    category = he.HelpCategory(
-        name="Info", emoji="i", emoji_key="info", commands=[command]
-    )
-
-    main = he.main_embed(fake_bot, [category], "en")
-    cat = he.category_embed(fake_bot, category, "en", 0)
-
-    assert main.title is not None
-    assert cat.title is not None
-
-
-def test_command_embed(fake_bot) -> None:
-    command = he.HelpCommand(
-        name="/cmd",
-        mention="`/cmd`",
-        description="Desc",
-        params=[("arg", "An arg", True), ("opt", "Optional", False)],
-        nsfw=True,
-        guild_only=True,
-        permissions=["administrator"],
-    )
-
-    embed = he.command_embed(fake_bot, command, "en")
-
-    assert embed.title is not None
-    assert any("arg" in (field.value or "") for field in embed.fields)
-
-
-def test_memory_list_and_fact(fake_bot) -> None:
-    facts = [
-        {"fact": "a" * 200, "added_at": "2026-01-01T00:00:00"},
-        {"fact": "short", "added_at": "2026-01-01T00:00:00"},
-    ]
-
-    listing = ce.memory_list(facts, 0, 1, 10, fake_bot, "en")
-    fact = ce.memory_fact(1, facts[0], fake_bot, "en")
-
-    assert listing.title is not None
-    assert fact.title is not None
-    assert fact.description is not None
+    info = embeds.info("Info", "Text", url="https://example.com")
+    assert info.color == discord.Colour.blue()
+    assert info.url == "https://example.com"
+    assert info.thumbnail.url is None

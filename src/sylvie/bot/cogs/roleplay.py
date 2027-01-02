@@ -8,8 +8,9 @@ from discord.ext import commands
 
 from sylvie.bot.i18n import get_locale
 from sylvie.bot.i18n.loc_command import loc_group, loc_sub
-from sylvie.bot.ui import embeds
+from sylvie.bot.ui import components
 from sylvie.bot.ui.emojis import Emojis
+from sylvie.bot.ui.views.base import send_card
 from sylvie.exceptions import AppError
 from sylvie.services.gifs import ROLEPLAY_ACTIONS, GifClient, RoleplayAction
 
@@ -66,12 +67,16 @@ class Roleplay(commands.Cog):
         msg = self._message(
             action,
             locale,
-            author=author.display_name,
-            target=None if is_self else target.display_name,
+            author=author.mention,
+            target=None if is_self else target.mention,
         )
 
-        embed = embeds.info(title=f"{Emojis.MASKS} {msg}").set_image(url=gif)
-        await interaction.followup.send(embed=embed)
+        card = components.media.media_card(
+            gif,
+            title=msg,
+            emoji=Emojis.MASKS,
+        )
+        await send_card(interaction, card)
 
     @loc_group("rp")
     async def rp(self, _interaction: discord.Interaction) -> None:

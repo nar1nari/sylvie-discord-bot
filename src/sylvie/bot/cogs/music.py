@@ -14,9 +14,10 @@ from discord.ext import commands
 
 from sylvie.bot.i18n import get_locale
 from sylvie.bot.i18n.loc_command import loc_group, loc_sub
-from sylvie.bot.ui import embeds
+from sylvie.bot.ui import components, embeds
 from sylvie.bot.ui.emojis import Emojis
-from sylvie.bot.ui.views.paginator import PaginatorView
+from sylvie.bot.ui.views.base import CardView
+from sylvie.bot.ui.views.paginator import send_pages
 from sylvie.exceptions import AppError
 from sylvie.services.music import Track, create_source, search_tracks
 
@@ -323,12 +324,13 @@ class Music(commands.Cog):
 
         voice_client.stop()
 
-        embed = embeds.success(
-            description=self.bot.t(
-                "commands.music.skip.skipped", locale=locale, amount=skipped
-            )
+        card = components.success(
+            title=self.bot.t("commands.music.skip.title", locale=locale),
+            description=f"{Emojis.SKIP} {
+                self.bot.t('commands.music.skip.desc', locale=locale, amount=skipped)
+            }",
         )
-        await interaction.response.send_message(embed=embed)
+        await interaction.response.send_message(view=CardView(card))
 
     @loc_sub(music)
     async def shuffle(self, interaction: discord.Interaction) -> None:
@@ -341,7 +343,7 @@ class Music(commands.Cog):
             raise AppError("queue_empty")
 
         count = state.shuffle()
-        embed = embeds.success(
+        card = components.success(
             title=self.bot.t(
                 "commands.music.shuffle.title",
                 locale=locale,
@@ -350,7 +352,7 @@ class Music(commands.Cog):
                 self.bot.t('commands.music.shuffle.desc', locale=locale, count=count)
             }",
         )
-        await interaction.response.send_message(embed=embed)
+        await interaction.response.send_message(view=CardView(card))
 
     @loc_sub(music)
     async def queue(self, interaction: discord.Interaction) -> None:
@@ -362,20 +364,14 @@ class Music(commands.Cog):
             raise AppError("queue_empty")
 
         tracks = list(state.queue)
-        embed, total_pages = embeds.music.queue_embed(
-            self.bot, tracks, state.current, locale, 0
+        pages = components.music.queue_pages(self.bot, tracks, state.current, locale)
+        await send_pages(
+            interaction,
+            pages,
+            bot=self.bot,
+            author_id=interaction.user.id,
+            ephemeral=True,
         )
-
-        if total_pages == 1:
-            await interaction.response.send_message(embed=embed, ephemeral=True)
-            return
-
-        pages = [
-            embeds.music.queue_embed(self.bot, tracks, state.current, locale, p)[0]
-            for p in range(total_pages)
-        ]
-        view = PaginatorView(self.bot, pages, author_id=interaction.user.id)
-        await view.send(interaction, embed=pages[0], ephemeral=True)
 
     @loc_sub(music)
     async def stop(self, interaction: discord.Interaction) -> None:
@@ -389,10 +385,11 @@ class Music(commands.Cog):
         if voice_client.is_connected():
             await voice_client.disconnect()
 
-        embed = embeds.success(
-            description=self.bot.t("commands.music.stop.stopped", locale=locale)
+        card = components.success(
+            title=self.bot.t("commands.music.stop.title", locale=locale),
+            description=f"{Emojis.BROOM} {self.bot.t('commands.music.stop.desc', locale=locale)}",
         )
-        await interaction.followup.send(embed=embed)
+        await interaction.followup.send(view=CardView(card))
 
 
 async def setup(bot: Sylvie) -> None:

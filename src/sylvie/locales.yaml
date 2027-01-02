@@ -148,8 +148,8 @@ commands:
       en: Member muted
       ru: Участник заглушён
     desc:
-      en: Member {member} has been muted until {expires}.
-      ru: Участник {member} заглушён до {expires}.
+      en: Member {member} has been muted.
+      ru: Участник {member} заглушён.
   unmute:
     name:
       en: unmute
@@ -224,13 +224,21 @@ commands:
     title:
       en: Warnings for {user}
       ru: Предупреждения {user}
-    item:
-      en: |-
-        **#{id}** — {reason}
-        By {moderator} • {created} • Expires {expires}
-      ru: |-
-        **#{id}** — {reason}
-        От {moderator} • {created} • Истекает {expires}
+    item_title:
+      en: "**{index}. — ID #{id}**"
+      ru: "**{index}. — ID #{id}**"
+    by:
+      en: "**By:** {moderator}"
+      ru: "**От:** {moderator}"
+    reason:
+      en: "**Reason:** {reason}"
+      ru: "**Причина:** {reason}"
+    added:
+      en: "**Added at:** {created}"
+      ru: "**Добавлен:** {created}"
+    expires:
+      en: "**Expires:** {expires}"
+      ru: "**Истекает:** {expires}"
     forever:
       en: never
       ru: никогда
@@ -256,8 +264,8 @@ commands:
       en: Warning removed
       ru: Предупреждение удалено
     desc:
-      en: "Warning #{id} has been removed."
-      ru: "Предупреждение #{id} удалено."
+      en: "Warning #{id} has been removed from {user}."
+      ru: "Предупреждение #{id} снято с {user}."
   moderation:
     no_reason:
       en: No reason provided.
@@ -285,6 +293,18 @@ commands:
       success:
         en: "Birthday settings have been saved."
         ru: "Настройки дней рождения сохранены."
+      saved_title:
+        en: Birthday notifications saved
+        ru: Настройки дней рождения сохранены
+      notifications_line:
+        en: "**Notifications:** {value}"
+        ru: "**Уведомления:** {value}"
+      channel_line:
+        en: "**Channel:** {channel}"
+        ru: "**Канал:** {channel}"
+      channel_none:
+        en: Not selected
+        ru: Не выбран
       title:
         en: Birthday notifications
         ru: Уведомления о днях рождения
@@ -326,6 +346,21 @@ commands:
         saved:
           en: AI model settings have been saved.
           ru: Настройки ИИ модели сохранены.
+        saved_title:
+          en: AI model saved
+          ru: ИИ модель сохранена
+        provider_line:
+          en: "**Provider:** {provider}"
+          ru: "**Провайдер:** {provider}"
+        model_line:
+          en: "**Model:** `{model}`"
+          ru: "**Модель:** `{model}`"
+        api_key_line:
+          en: "**API key:** {status}"
+          ru: "**API ключ:** {status}"
+        api_key_saved:
+          en: saved
+          ru: сохранён
         provider:
           en: Provider
           ru: Провайдер
@@ -352,11 +387,17 @@ commands:
           en: Leave empty to reset defaults.
           ru: Оставьте пустым чтобы сбросить.
         saved_title:
-          en: Settings saved
-          ru: Настройки сохранены
+          en: Prompt saved
+          ru: Промпт сохранён
         saved_desc:
           en: Sylvie's prompt customization has been saved.
           ru: Настройки промпта Сильви сохранены.
+        blocks_count:
+          en: "**Customized blocks:** {count}/{total}"
+          ru: "**Изменённые блоки:** {count}/{total}"
+        no_changes:
+          en: All blocks use defaults.
+          ru: Все блоки используют значения по умолчанию.
         blocks:
           appearance:
             en: Appearance
@@ -380,9 +421,12 @@ commands:
         description:
           en: Remove your AI token from the database
           ru: Удалить ваш ИИ токен из базы данных
+        title:
+          en: AI settings reset
+          ru: Настройки ИИ сброшены
         desc:
-          en: Your token has been removed from the database.
-          ru: Ваш токен удалён из базы данных.
+          en: Provider, model and API key have been removed from the database.
+          ru: Провайдер, модель и API ключ удалены из базы данных.
       access:
         name:
           en: access
@@ -416,9 +460,12 @@ commands:
     description:
       en: Check the latency of my responses
       ru: Проверить задержку моих ответов
-    pinging:
-      en: "Pinging, don't rush me..."
-      ru: "Пингую, не торопи..."
+    pinging_title:
+      en: Pinging
+      ru: Пингую
+    pinging_desc:
+      en: "Don't rush me..."
+      ru: "Не торопи..."
   cat:
     name:
       en: cat
@@ -704,8 +751,8 @@ commands:
       en: Forgotten
       ru: Забыто
     removed:
-      en: "Wiped from my head: `{removed}`. "
-      ru: "Выкинула из головы: `{removed}`. "
+      en: "Wiped from my head: **{removed}**."
+      ru: "Выкинула из головы: **{removed}**."
     not_found:
       en: "Never had these: `{invalid_ids}`."
       ru: "Такого у меня и не было: `{invalid_ids}`."
@@ -743,6 +790,9 @@ commands:
       single_desc:
         en: Track added to queue.
         ru: Трек добавлен в очередь.
+      playlist_title:
+        en: Playlist added
+        ru: Плейлист добавлен
       playlist_desc:
         en: "{count} tracks from the playlist have been added to the queue."
         ru: "В очередь добавлено {count} треков из плейлиста."
@@ -783,7 +833,10 @@ commands:
       description:
         en: Skip tracks
         ru: Пропустить треки
-      skipped:
+      title:
+        en: Skipped tracks
+        ru: Треки пропущены
+      desc:
         en: "{amount} tracks skipped."
         ru: "Пропущено {amount} треков."
     shuffle:
@@ -806,9 +859,16 @@ commands:
       description:
         en: Clear the queue and stop playing music
         ru: Очистить очередь и перестать играть музыку
-      stopped:
-        en: "Queue wiped."
-        ru: "Очередь очищена."
+      title:
+        en: Queue wiped
+        ru: Очередь очищена
+      desc:
+        en: |-
+          The queue has been wiped.
+          I've left the voice channel.
+        ru: |-
+          Очередь очищена.
+          Я вышла из голосового канала.
   birthday:
     name:
       en: birthday
@@ -846,8 +906,14 @@ commands:
             en: Year of birth
             ru: Год рождения
       success:
-        en: "The birthday information has been recorded: `{date}`."
-        ru: "Информация о дне рождения записана: `{date}`."
+        en: Birthday saved
+        ru: День рождения сохранён
+      date:
+        en: "Date: `{date}`"
+        ru: "Дата: `{date}`"
+      next:
+        en: "Next birthday: {when}"
+        ru: "Следующий день рождения: {when}"
     remove:
       name:
         en: remove
@@ -855,9 +921,12 @@ commands:
       description:
         en: Remove your birthday
         ru: Удалить свой день рождения
-      success:
-        en: "Your date of birth has been removed from the database."
-        ru: "Ваш день рождения удалён из базы данных."
+      title:
+        en: Birthday removed
+        ru: День рождения удалён
+      desc:
+        en: "Your birthday has been removed from the list."
+        ru: "Ваш день рождения удалён из списка."
     get:
       name:
         en: get
@@ -877,11 +946,14 @@ commands:
         en: "{user}'s birthday"
         ru: "День рождения {user}"
       date:
-        en: "`{date}`"
-        ru: "`{date}`"
+        en: "Date of birth: `{date}`"
+        ru: "Дата рождения: `{date}`"
       turns:
         en: Will be {age} years old.
         ru: Исполнится {age} лет.
+      next:
+        en: "Next birthday: {when}"
+        ru: "Следующий день рождения: {when}"
     list:
       name:
         en: list
@@ -909,8 +981,8 @@ commands:
         en: "Happy Birthday, {user}!"
         ru: "С днём рождения, {user}!"
       turns:
-        en: "You're turning {age} this year!"
-        ru: "В этом году тебе {age}!"
+        en: "Today you turn {age}!"
+        ru: "Сегодня тебе исполняется {age}!"
 
 errors:
   title:

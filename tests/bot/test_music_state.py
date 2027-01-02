@@ -65,7 +65,7 @@ async def test_notify_sends(fake_bot) -> None:
     state.text_channel = SimpleNamespace(send=AsyncMock())  # ty: ignore[invalid-assignment]
     state.locale = "en"
 
-    await state._notify("commands.ping.pinging")
+    await state._notify("commands.ping.pinging_title")
 
     state.text_channel.send.assert_awaited_once()  # ty: ignore[missing-attribute, missing-union-attribute]
 
@@ -78,7 +78,7 @@ async def test_notify_suppresses_http_error(fake_bot) -> None:
         send=AsyncMock(side_effect=discord.HTTPException.__new__(discord.HTTPException))
     )
 
-    await state._notify("commands.ping.pinging")
+    await state._notify("commands.ping.pinging_title")
 
 
 async def test_disconnect(fake_bot) -> None:

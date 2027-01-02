@@ -14,8 +14,9 @@ from sqlalchemy import and_, delete, or_, select
 from sylvie import db
 from sylvie.bot.i18n import get_locale
 from sylvie.bot.i18n.loc_command import loc_group, loc_sub
-from sylvie.bot.ui import embeds
-from sylvie.bot.ui.views.paginator import PaginatorView
+from sylvie.bot.ui import components
+from sylvie.bot.ui.views.base import CardView, send_card
+from sylvie.bot.ui.views.paginator import send_pages
 from sylvie.db.models import Birthday as BirthdayModel
 from sylvie.db.models import GuildSettings
 from sylvie.exceptions import AppError
@@ -113,8 +114,9 @@ class Birthday(commands.Cog):
                 )
             )
 
-        await interaction.response.send_message(
-            embed=embeds.birthday.set_embed(self.bot, day, month, locale)
+        await send_card(
+            interaction,
+            components.birthday.set_card(self.bot, day, month, locale),
         )
 
     @loc_sub(birthday, "remove")
@@ -130,10 +132,14 @@ class Birthday(commands.Cog):
                 raise AppError("birthday_not_set")
             await session.delete(entry)
 
-        embed = embeds.success(
-            description=self.bot.t("commands.birthday.remove.success", locale=locale)
+        await send_card(
+            interaction,
+            components.success(
+                title=self.bot.t("commands.birthday.remove.title", locale=locale),
+                description=self.bot.t("commands.birthday.remove.desc", locale=locale),
+            ),
+            ephemeral=True,
         )
-        await interaction.response.send_message(embed=embed, ephemeral=True)
 
     @loc_sub(birthday, "get")
     async def birthday_get(
@@ -148,8 +154,9 @@ class Birthday(commands.Cog):
         if entry is None:
             raise AppError("birthday_not_set")
 
-        await interaction.response.send_message(
-            embed=embeds.birthday.get_embed(
+        await send_card(
+            interaction,
+            components.birthday.get_card(
                 self.bot, user, entry.day, entry.month, entry.year, locale
             ),
             ephemeral=True,
@@ -168,16 +175,16 @@ class Birthday(commands.Cog):
             )
             entries = result.all()
 
-        pages = embeds.birthday.list_embeds(
+        pages = components.birthday.list_pages(
             self.bot, interaction.guild, entries, locale
         )
-
-        if len(pages) == 1:
-            await interaction.response.send_message(embed=pages[0], ephemeral=True)
-            return
-
-        view = PaginatorView(self.bot, pages, author_id=interaction.user.id)
-        await view.send(interaction, embed=pages[0], ephemeral=True)
+        await send_pages(
+            interaction,
+            pages,
+            bot=self.bot,
+            author_id=interaction.user.id,
+            ephemeral=True,
+        )
 
     @tasks.loop(minutes=NOTIFY_INTERVAL_MINUTES)
     async def check_birthdays(self) -> None:
@@ -234,17 +241,15 @@ class Birthday(commands.Cog):
 
             for user_id, year in guild_entries:
                 member = guild.get_member(user_id)
-                mention = member.mention if member else f"<@{user_id}>"
                 age = today.year - year if year else None
 
-                embed = embeds.birthday.notify_embed(
+                card = components.birthday.notify_card(
                     self.bot, member, user_id, age, locale
                 )
 
                 try:
                     await channel.send(
-                        content=mention,
-                        embed=embed,
+                        view=CardView(card),
                         allowed_mentions=discord.AllowedMentions(
                             users=True, roles=False, everyone=False
                         ),

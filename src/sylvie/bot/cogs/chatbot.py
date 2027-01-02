@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from math import ceil
 from typing import TYPE_CHECKING, Any
 
 import discord
@@ -16,8 +15,9 @@ from sylvie.ai.memory import MemoryStore, create_remember_tool
 from sylvie.ai.providers import AIConfig
 from sylvie.bot.i18n import get_locale
 from sylvie.bot.i18n.loc_command import loc_command, loc_hybrid_command
-from sylvie.bot.ui import embeds
-from sylvie.bot.ui.views.paginator import PaginatorView
+from sylvie.bot.ui import components
+from sylvie.bot.ui.views.base import send_card
+from sylvie.bot.ui.views.paginator import send_pages
 from sylvie.db.models import GuildSettings
 from sylvie.exceptions import AppError
 
@@ -288,36 +288,30 @@ class Chatbot(commands.Cog):
         if fact_id is not None:
             if fact_id < 1 or fact_id > len(facts):
                 raise AppError("fact_not_found", fact_id=fact_id, facts=len(facts))
-            return await interaction.followup.send(
-                embed=embeds.chatbot.memory_fact(
+            return await send_card(
+                interaction,
+                components.chatbot.memory_fact_card(
                     fact_id, facts[fact_id - 1], self.bot, locale
                 ),
                 ephemeral=True,
             )
 
         if not facts:
-            return await interaction.followup.send(
-                embed=embeds.info(
-                    self.bot.t("commands.memory.empty", locale),
-                    self.bot.t("commands.memory.empty_desc", locale),
-                ),
+            return await send_card(
+                interaction,
+                components.chatbot.memory_empty_card(self.bot, locale),
                 ephemeral=True,
             )
 
         per_page = 10
-        pages_count = ceil(len(facts) / per_page)
-        pages = [
-            embeds.chatbot.memory_list(
-                facts, page, pages_count, per_page, self.bot, locale
-            )
-            for page in range(pages_count)
-        ]
-
-        if pages_count == 1:
-            return await interaction.followup.send(embed=pages[0], ephemeral=True)
-
-        view = PaginatorView(self.bot, pages, author_id=interaction.user.id)
-        await view.send(interaction, embed=pages[0], ephemeral=True)
+        pages = components.chatbot.memory_pages(facts, per_page, self.bot, locale)
+        await send_pages(
+            interaction,
+            pages,
+            bot=self.bot,
+            author_id=interaction.user.id,
+            ephemeral=True,
+        )
 
     @loc_command()
     @app_commands.guild_only()
@@ -347,18 +341,14 @@ class Chatbot(commands.Cog):
                 "facts_dont_exist", invalid_ids=", ".join(map(str, invalid_ids))
             )
 
-        description = self.bot.t(
-            "commands.forget.removed", locale, removed=len(removed)
-        )
-        if invalid_ids:
-            description += self.bot.t(
-                "commands.forget.not_found",
+        await send_card(
+            interaction,
+            components.chatbot.forget_card(
+                self.bot,
+                len(removed),
+                invalid_ids,
                 locale,
-                invalid_ids=", ".join(map(str, invalid_ids)),
-            )
-
-        await interaction.response.send_message(
-            embed=embeds.info(self.bot.t("commands.forget.title", locale), description),
+            ),
             ephemeral=True,
         )
 

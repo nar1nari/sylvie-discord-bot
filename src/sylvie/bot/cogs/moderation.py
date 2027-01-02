@@ -15,7 +15,10 @@ from sqlalchemy import delete, select
 from sylvie import db
 from sylvie.bot.i18n import get_locale
 from sylvie.bot.i18n.loc_command import loc_command
-from sylvie.bot.ui import embeds, views
+from sylvie.bot.ui import components
+from sylvie.bot.ui.emojis import Emojis
+from sylvie.bot.ui.views.base import CardView
+from sylvie.bot.ui.views.paginator import send_pages
 from sylvie.db.models import ScheduledUnban, Warn
 from sylvie.exceptions import AppError
 from sylvie.services.durations import parse_duration, parse_timeout
@@ -69,6 +72,22 @@ def is_active_warning(warning: Warn, now: datetime) -> bool:
 
 def _now() -> datetime:
     return datetime.now(UTC).replace(tzinfo=None)
+
+
+def _reason_detail(bot: Sylvie, reason: str, locale: str | None) -> str:
+    return f"{Emojis.INFO} " + bot.t(
+        "commands.moderation.reason",
+        locale=locale,
+        reason=reason,
+    )
+
+
+def _expires_detail(bot: Sylvie, expires: str, locale: str | None) -> str:
+    return f"{Emojis.HOURGLASS} " + bot.t(
+        "commands.moderation.expires",
+        locale=locale,
+        expires=expires,
+    )
 
 
 class Moderation(commands.Cog):
@@ -197,12 +216,12 @@ class Moderation(commands.Cog):
                     Warn.user_id == user_id,
                     (Warn.expires_at.is_(None)) | (Warn.expires_at > now),
                 )
-                .order_by(Warn.created_at.desc())
+                .order_by(Warn.created_at.asc(), Warn.warn_id.asc())
             )
 
             return list(result)
 
-    async def _remove_warning(self, guild_id: int, warn_id: int) -> bool:
+    async def _remove_warning(self, guild_id: int, warn_id: int) -> Warn | None:
         async with db.session_factory.begin() as session:
             warning = await session.scalar(
                 select(Warn).where(
@@ -212,10 +231,10 @@ class Moderation(commands.Cog):
             )
 
             if warning is None:
-                return False
+                return None
 
             await session.delete(warning)
-            return True
+            return warning
 
     @tasks.loop(minutes=UNBAN_CHECK_INTERVAL_MINUTES)
     async def process_unbans(self) -> None:
@@ -307,11 +326,13 @@ class Moderation(commands.Cog):
         )
 
         message = await interaction.followup.send(
-            embed=embeds.success(
-                self.bot.t(
-                    "commands.clear.deleted",
-                    locale=get_locale(interaction),
-                    amount=len(deleted),
+            view=CardView(
+                components.success(
+                    description=self.bot.t(
+                        "commands.clear.deleted",
+                        locale=get_locale(interaction),
+                        amount=len(deleted),
+                    )
                 )
             ),
             ephemeral=True,
@@ -337,18 +358,22 @@ class Moderation(commands.Cog):
             await interaction.response.defer()
             await member.kick(reason=self.format_reason(reason, interaction.user))
 
-            embed = embeds.success(
+            details = []
+            if reason:
+                details.append(_reason_detail(self.bot, reason, locale))
+            card = components.success(
                 title=self.bot.t("commands.kick.title", locale),
-                description=self.bot.t(
-                    "commands.kick.desc",
-                    locale=locale,
-                    member=member.mention,
-                ),
+                description=f"{Emojis.DOOR_OPEN} {
+                    self.bot.t(
+                        'commands.kick.desc',
+                        locale=locale,
+                        member=member.mention,
+                    )
+                }",
+                extra=details,
             )
-            if reason and embed.description:
-                embed.description += f"\n\n{self.bot.t('commands.moderation.reason', locale=locale, reason=reason)}"
 
-            await interaction.followup.send(embed=embed)
+            await interaction.followup.send(view=CardView(card))
 
     @loc_command()
     @app_commands.checks.has_permissions(ban_members=True)
@@ -403,32 +428,25 @@ class Moderation(commands.Cog):
 
         self._invalidate_ban_cache(interaction.guild.id)
 
-        embed = embeds.success(
+        details = []
+        if expires_at is not None:
+            details.append(_expires_detail(self.bot, _timestamp(expires_at), locale))
+        if reason:
+            details.append(_reason_detail(self.bot, reason, locale))
+
+        card = components.success(
             title=self.bot.t("commands.ban.title", locale),
-            description=self.bot.t(
-                "commands.ban.desc",
-                locale=locale,
-                member=member.mention,
-            ),
+            description=f"{Emojis.LAW} {
+                self.bot.t(
+                    'commands.ban.desc',
+                    locale=locale,
+                    member=member.mention,
+                )
+            }",
+            extra=details,
         )
 
-        if embed.description:
-            if expires_at is not None:
-                embed.description += f"\n\n{
-                    self.bot.t(
-                        'commands.moderation.expires',
-                        locale=locale,
-                        expires=_timestamp(expires_at),
-                    )
-                }"
-            if reason:
-                embed.description += f"\n\n{
-                    self.bot.t(
-                        'commands.moderation.reason', locale=locale, reason=reason
-                    )
-                }"
-
-        await interaction.followup.send(embed=embed)
+        await interaction.followup.send(view=CardView(card))
 
     @loc_command()
     @app_commands.checks.has_permissions(ban_members=True)
@@ -468,16 +486,17 @@ class Moderation(commands.Cog):
         await self._cancel_unban(interaction.guild.id, user_id)
         self._invalidate_ban_cache(interaction.guild.id)
 
-        await interaction.followup.send(
-            embed=embeds.success(
-                title=self.bot.t("commands.unban.title", locale),
-                description=self.bot.t(
-                    "commands.unban.desc",
+        card = components.success(
+            title=self.bot.t("commands.unban.title", locale),
+            description=f"{Emojis.LAW} {
+                self.bot.t(
+                    'commands.unban.desc',
                     locale=locale,
-                    member=f"<@{user_id}>",
-                ),
-            )
+                    member=f'<@{user_id}>',
+                )
+            }",
         )
+        await interaction.followup.send(view=CardView(card))
 
     @unban.autocomplete("member")
     async def unban_autocomplete(
@@ -514,20 +533,22 @@ class Moderation(commands.Cog):
         await interaction.response.defer()
         await member.timeout(until, reason=self.format_reason(reason, interaction.user))
 
-        embed = embeds.success(
+        details = [_expires_detail(self.bot, _timestamp(until), locale)]
+        if reason:
+            details.append(_reason_detail(self.bot, reason, locale))
+        card = components.success(
             title=self.bot.t("commands.mute.title", locale),
-            description=self.bot.t(
-                "commands.mute.desc",
-                locale=locale,
-                member=member.mention,
-                expires=_timestamp(until),
-            ),
+            description=f"{Emojis.MUTE} {
+                self.bot.t(
+                    'commands.mute.desc',
+                    locale=locale,
+                    member=member.mention,
+                )
+            }",
+            extra=details,
         )
 
-        if reason and embed.description:
-            embed.description += f"\n\n{self.bot.t('commands.moderation.reason', locale=locale, reason=reason)}"
-
-        await interaction.followup.send(embed=embed)
+        await interaction.followup.send(view=CardView(card))
 
     @loc_command()
     @app_commands.checks.has_permissions(moderate_members=True)
@@ -550,16 +571,17 @@ class Moderation(commands.Cog):
         await interaction.response.defer()
         await member.timeout(None, reason=self.format_reason(None, interaction.user))
 
-        await interaction.followup.send(
-            embed=embeds.success(
-                title=self.bot.t("commands.unmute.title", locale),
-                description=self.bot.t(
-                    "commands.unmute.desc",
+        card = components.success(
+            title=self.bot.t("commands.unmute.title", locale),
+            description=f"{Emojis.MICROPHONE} {
+                self.bot.t(
+                    'commands.unmute.desc',
                     locale=locale,
                     member=member.mention,
-                ),
-            )
+                )
+            }",
         )
+        await interaction.followup.send(view=CardView(card))
 
     @loc_command()
     @app_commands.checks.has_permissions(moderate_members=True)
@@ -591,24 +613,26 @@ class Moderation(commands.Cog):
             reason or "",
             expires_at,
         )
-        embed = embeds.success(
+        details = []
+        if expires_at is not None:
+            details.append(_expires_detail(self.bot, _timestamp(expires_at), locale))
+        if reason:
+            details.append(_reason_detail(self.bot, reason, locale))
+
+        card = components.success(
             title=self.bot.t("commands.warn.title", locale),
-            description=self.bot.t(
-                "commands.warn.desc",
-                locale=locale,
-                member=member.mention,
-            ),
+            description=f"{Emojis.WARNING} {
+                self.bot.t(
+                    'commands.warn.desc',
+                    locale=locale,
+                    member=member.mention,
+                )
+            }",
+            extra=details,
         )
 
-        if embed.description:
-            if expires_at is not None:
-                embed.description += f"\n\n{self.bot.t('commands.moderation.expires', locale, expires=_timestamp(expires_at))}"
-            if reason:
-                embed.description += f"\n\n{self.bot.t('commands.moderation.reason', locale, reason=reason)}"
-
         await interaction.followup.send(
-            content=f"|| {member.mention} ||",
-            embed=embed,
+            view=CardView(card),
             allowed_mentions=discord.AllowedMentions(users=[member]),  # ty: ignore[invalid-argument-type]
         )
 
@@ -624,21 +648,16 @@ class Moderation(commands.Cog):
         locale = get_locale(interaction)
 
         entries = await self._active_warnings(interaction.guild.id, member.id, _now())
-        pages = embeds.moderation.warns_embeds(
+        pages = components.moderation.warns_pages(
             self.bot, interaction.guild, member, entries, locale
         )
-        view = (
-            views.paginator.PaginatorView(
-                self.bot, pages, author_id=interaction.user.id
-            )
-            if len(pages) > 1
-            else None
+        await send_pages(
+            interaction,
+            pages,
+            bot=self.bot,
+            author_id=interaction.user.id,
+            ephemeral=True,
         )
-
-        if view is None:
-            await interaction.followup.send(embed=pages[0], ephemeral=True)
-        else:
-            await view.send(interaction, embed=pages[0], ephemeral=True)
 
     @loc_command()
     @app_commands.checks.has_permissions(moderate_members=True)
@@ -657,19 +676,24 @@ class Moderation(commands.Cog):
 
         await interaction.response.defer()
 
-        if not await self._remove_warning(interaction.guild.id, warn_id):
+        removed = await self._remove_warning(interaction.guild.id, warn_id)
+        if removed is None:
             raise AppError("warn_not_found", warn_id=warn_id)
 
-        await interaction.followup.send(
-            embed=embeds.success(
-                title=self.bot.t("commands.remwarn.title", locale),
-                description=self.bot.t(
-                    "commands.remwarn.desc",
-                    locale=locale,
-                    id=warn_id,
-                ),
-            )
+        target = interaction.guild.get_member(removed.user_id)
+        target_text = target.mention if target else f"<@{removed.user_id}>"
+
+        card = components.success(
+            title=self.bot.t("commands.remwarn.title", locale),
+            description=f"{Emojis.WARNING} "
+            + self.bot.t(
+                "commands.remwarn.desc",
+                locale=locale,
+                id=warn_id,
+                user=target_text,
+            ),
         )
+        await interaction.followup.send(view=CardView(card))
 
 
 async def setup(bot: Sylvie) -> None:

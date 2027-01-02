@@ -12,9 +12,12 @@ from sqlalchemy import select
 
 from sylvie import db
 from sylvie.bot.cogs import moderation as cm
-from sylvie.bot.ui import embeds as me
+from sylvie.bot.ui.components import moderation as me
+from sylvie.bot.ui.components.pages import Pages
+from sylvie.bot.ui.emojis import Emojis
 from sylvie.db.models import ScheduledUnban, Warn
 from sylvie.exceptions import AppError
+from tests.bot.component_helpers import text
 
 
 class FakeUser:
@@ -90,7 +93,7 @@ def test_build_unban_choices_limit() -> None:
     assert len(choices) == cm.MAX_AUTOCOMPLETE_CHOICES
 
 
-def _warns_pages(fake_bot, entries, get_member=lambda _: None) -> list[discord.Embed]:
+def _warns_pages(fake_bot, entries, get_member=lambda _: None) -> Pages:
     guild = cast(
         "discord.Guild",
         SimpleNamespace(get_member=get_member),
@@ -104,10 +107,10 @@ def _warns_pages(fake_bot, entries, get_member=lambda _: None) -> list[discord.E
         ),
     )
 
-    return me.moderation.warns_embeds(fake_bot, guild, user, entries, "en")
+    return me.warns_pages(fake_bot, guild, user, entries, "en")
 
 
-def test_warns_embeds_forever(fake_bot) -> None:
+def test_warns_pages_forever(fake_bot) -> None:
     pages = _warns_pages(
         fake_bot,
         [_warn(reason="spam")],
@@ -115,34 +118,67 @@ def test_warns_embeds_forever(fake_bot) -> None:
     )
 
     assert len(pages) == 1
-    assert pages[0].title is not None
-    assert "User" in pages[0].title
-    assert pages[0].thumbnail.url == "https://avatar"
-    description = pages[0].description or ""
-    assert "#1" in description
-    assert "spam" in description
-    assert "@mod" in description
-    assert "never" in description
+    card = pages.render(0)
+    content = text(card)
+    assert "User" in content
+    assert "1. — ID #1" in content
+    assert "By:" in content
+    assert "**Reason:** spam" in content
+    assert "Added at:" in content
+    assert "Expires:" in content
+    assert f"{Emojis.AVATAR} " in content
+    assert f"{Emojis.INFO} " in content
+    assert f"{Emojis.CALENDAR} " in content
+    assert f"{Emojis.HOURGLASS} **Expires:** never" in content
+    assert "@mod" in content
 
 
-def test_warns_embeds_with_expiry_and_fallback_moderator(fake_bot) -> None:
+def test_warns_pages_with_expiry_and_fallback_moderator(fake_bot) -> None:
     pages = _warns_pages(
         fake_bot,
         [_warn(reason="", expires_at=datetime(2026, 1, 2))],
     )
 
-    description = pages[0].description or ""
-    assert "<@3>" in description
-    assert "No reason provided." in description
-    assert "<t:" in description
+    content = text(pages.render(0))
+    assert "<@3>" in content
+    assert f"{Emojis.INFO} **Reason:** No reason provided." in content
+    assert f"{Emojis.HOURGLASS} **Expires:** <t:" in content
 
 
-def test_warns_embeds_paginates(fake_bot) -> None:
+def test_warns_pages_paginates(fake_bot) -> None:
     entries = [_warn(warn_id=i, reason="x" * 800) for i in range(10)]
 
     pages = _warns_pages(fake_bot, entries)
 
     assert len(pages) > 1
+
+
+def test_warns_pages_separators_and_numbering(fake_bot) -> None:
+    pages = _warns_pages(
+        fake_bot,
+        [_warn(warn_id=9, reason="flam"), _warn(warn_id=5)],
+    )
+
+    card = pages.render(0)
+    content = text(card)
+    separators = [
+        item for item in card.walk_children() if isinstance(item, discord.ui.Separator)
+    ]
+
+    assert len(separators) == 2
+    assert "1. — ID #5" in content
+    assert "2. — ID #9" in content
+    assert content.index("ID #5") < content.index("ID #9")
+
+
+def test_moderation_detail_lines(fake_bot) -> None:
+    assert (
+        cm._reason_detail(fake_bot, "spam", "en") == f"{Emojis.INFO} **Reason:** spam"
+    )
+    assert (
+        cm._expires_detail(fake_bot, "<t:1:R>", "en")
+        == f"{Emojis.HOURGLASS} **Expiring:** <t:1:R>"
+    )
 
 
 def test_format_reason_default(fake_bot) -> None:
@@ -195,6 +231,7 @@ def _guild(guild_id: int = 1) -> SimpleNamespace:
         me=_member(999),
         fetch_ban=AsyncMock(return_value=object()),
         unban=AsyncMock(),
+        get_member=Mock(return_value=None),
     )
 
 
@@ -417,6 +454,9 @@ async def test_active_warnings_excludes_expired(db_config, fake_bot) -> None:
     entries = await cog._active_warnings(1, 2, now)
 
     assert {entry.reason for entry in entries} == {"future", "forever"}
+    assert [entry.warn_id for entry in entries] == sorted(
+        entry.warn_id for entry in entries
+    )
 
 
 async def test_remwarn_removes_only_guild_warning(
@@ -433,6 +473,9 @@ async def test_remwarn_removes_only_guild_warning(
 
     interaction.response.defer.assert_awaited_once()
     interaction.followup.send.assert_awaited_once()
+    card = interaction.followup.send.call_args.kwargs["view"].card
+    assert "<@2>" in text(card)
+    assert "Warning #1" in text(card)
     async with db.get_session() as session:
         remaining = list(await session.scalars(select(Warn)))
 

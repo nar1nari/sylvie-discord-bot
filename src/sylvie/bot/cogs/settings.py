@@ -10,7 +10,8 @@ from sylvie import db
 from sylvie.ai import prompts
 from sylvie.bot.i18n import get_locale
 from sylvie.bot.i18n.loc_command import loc_group, loc_sub
-from sylvie.bot.ui import embeds, modals, views
+from sylvie.bot.ui import components, modals, views
+from sylvie.bot.ui.views.base import send_card
 from sylvie.exceptions import AppError
 
 if TYPE_CHECKING:
@@ -97,10 +98,9 @@ class Settings(commands.Cog):
         self._get_agent().reset_guild(interaction.guild.id)
 
         locale = get_locale(interaction)
-        await interaction.response.send_message(
-            embed=embeds.success(
-                description=self.bot.t("commands.settings.ai.reset.desc", locale),
-            ),
+        await send_card(
+            interaction,
+            components.settings.ai_reset_card(self.bot, locale),
             ephemeral=True,
         )
 
@@ -117,14 +117,7 @@ class Settings(commands.Cog):
         view = views.chatbot.AIAccessView(
             self.bot, interaction.user.id, channel_ids, role_ids, locale
         )
-        await view.send(
-            interaction,
-            embed=embeds.info(
-                self.bot.t("commands.settings.ai.access.title", locale),
-                self.bot.t("commands.settings.ai.access.desc", locale),
-            ),
-            ephemeral=True,
-        )
+        await view.send(interaction, ephemeral=True)
 
 
 async def setup(bot: Sylvie) -> None:

@@ -81,11 +81,13 @@ def playlist_embed(
     embed = embeds.info(
         title=f"{Emojis.MUSIC_RECORD} {
             bot.t(
-                'commands.music.play.playlist_desc',
+                'commands.music.play.playlist_title',
                 locale=locale,
-                count=len(tracks),
             )
         }",
+        description=bot.t(
+            "commands.music.play.playlist_desc", locale=locale, count=len(tracks)
+        ),
         url=url,
     )
 
@@ -100,50 +102,3 @@ def playlist_embed(
         icon_url=tracks[0].requester.display_avatar,
     )
     return embed
-
-
-def queue_embed(
-    bot: Sylvie,
-    tracks: list[Track],
-    current: Track | None,
-    locale: str | None,
-    page: int,
-) -> tuple[discord.Embed, int]:
-    total = len(tracks)
-    total_pages = max(1, (total + QUEUE_ITEMS_PER_PAGE - 1) // QUEUE_ITEMS_PER_PAGE)
-    page = max(0, min(page, total_pages - 1))
-    start = page * QUEUE_ITEMS_PER_PAGE
-    page_tracks = tracks[start : start + QUEUE_ITEMS_PER_PAGE]
-
-    embed = embeds.info()
-
-    sections: list[str] = []
-
-    if current is not None:
-        sections.append(
-            f"**{Emojis.RADIO_WAVES} {bot.t('commands.music.queue.now_playing_header', locale=locale)}**\n"
-            f"{_track_link(current)}"
-        )
-
-        embed.set_thumbnail(url=_thumbnail(current))
-
-    if page_tracks:
-        upcoming = [
-            bot.t(
-                "commands.music.queue.item",
-                locale=locale,
-                index=start + offset + 1,
-                title=_track_link(track),
-            )
-            for offset, track in enumerate(page_tracks)
-        ]
-        sections.append(
-            f"**{Emojis.MUSIC_RECORD} {bot.t('commands.music.queue.upcoming_header', locale=locale)}**\n"
-            + "\n".join(upcoming)
-        )
-    elif current is None:
-        sections.append(bot.t("commands.music.queue.empty", locale=locale))
-
-    embed.description = "\n\n".join(sections)
-
-    return embed, total_pages
