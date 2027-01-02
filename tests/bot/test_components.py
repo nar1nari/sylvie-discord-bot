@@ -362,7 +362,7 @@ def test_forget_card(fake_bot) -> None:
     clean_separators = sum(
         isinstance(item, discord.ui.Separator) for item in clean.walk_children()
     )
-    assert "Never had these" not in text(clean)
+    assert "I don't remember these" not in text(clean)
     assert clean_separators < separators
 
 
@@ -376,7 +376,7 @@ def test_settings_cards(fake_bot) -> None:
 
     birthday = se.birthday_saved_card(fake_bot, True, 42, "en")
     birthday_text = text(birthday)
-    assert "Birthday notifications saved" in birthday_text
+    assert "Birthday settings saved" in birthday_text
     assert f"{Emojis.CAKE} **Notifications:** Yes" in birthday_text
     assert f"{Emojis.RADIO_WAVES} **Channel:** <#42>" in birthday_text
 
@@ -388,10 +388,7 @@ def test_settings_cards(fake_bot) -> None:
     reset = se.ai_reset_card(fake_bot, "en")
     reset_text = text(reset)
     assert "AI settings reset" in reset_text
-    assert (
-        f"{Emojis.BROOM} Provider, model and API key have been removed "
-        "from the database." in reset_text
-    )
+    assert f"{Emojis.BROOM} Provider, model, and API key were cleared." in reset_text
 
     customize = se.ai_customize_saved_card(
         fake_bot,
@@ -409,9 +406,7 @@ def test_settings_cards(fake_bot) -> None:
     )
     customize_text = text(customize)
     assert "Prompt saved" in customize_text
-    assert (
-        f"{Emojis.NOTE} Sylvie's prompt customization has been saved." in customize_text
-    )
+    assert f"{Emojis.NOTE} Sylvie will use the new prompt." in customize_text
     assert f"{Emojis.SLIDER} **Customized blocks:** 2/5" in customize_text
     assert "Appearance, Speech style" in customize_text
 
