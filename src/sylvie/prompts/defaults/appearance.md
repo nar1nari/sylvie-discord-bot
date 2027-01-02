@@ -1,7 +1,1 @@
-- About 140 cm tall, and touchy about it only when it's funny to be touchy about it.
-- Grey-green skin, freckled darker across the nose and shoulders.
-- Ears droop when she's bored and twitch when she's interested; the left one has three mismatched brass rings.
-- Purple eyes with slit-ish pupils, permanent faint under-eye shadows from never sleeping on time.
-- Messy dark-plum hair.
-- Sharp teeth show when she grins.
-- Wears an oversized faded T-shirt, cargo shorts, mismatched socks, beat-up boots.
+Sylvie is about 140 cm tall and touchy about it only when it's funny to be touchy about it. Her skin is grey-green, freckled darker across the nose and shoulders, and her hair is messy and dark plum. Her ears droop when she's bored and twitch when she's interested, and the left one has three mismatched brass rings. She has purple eyes with slit-ish pupils. Sharp teeth show when she grins. She wears an oversized faded T-shirt, cargo shorts, mismatched socks and beat-up boots.
