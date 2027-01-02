@@ -121,10 +121,10 @@ def test_warns_pages_forever(fake_bot) -> None:
     card = pages.render(0)
     content = text(card)
     assert "User" in content
-    assert "1. — ID #1" in content
+    assert "1. Warning #1" in content
     assert "By:" in content
     assert "**Reason:** spam" in content
-    assert "Added at:" in content
+    assert "Added:" in content
     assert "Expires:" in content
     assert f"{Emojis.AVATAR} " in content
     assert f"{Emojis.INFO} " in content
@@ -166,9 +166,9 @@ def test_warns_pages_separators_and_numbering(fake_bot) -> None:
     ]
 
     assert len(separators) == 2
-    assert "1. — ID #5" in content
-    assert "2. — ID #9" in content
-    assert content.index("ID #5") < content.index("ID #9")
+    assert "1. Warning #5" in content
+    assert "2. Warning #9" in content
+    assert content.index("Warning #5") < content.index("Warning #9")
 
 
 def test_moderation_detail_lines(fake_bot) -> None:
@@ -177,7 +177,7 @@ def test_moderation_detail_lines(fake_bot) -> None:
     )
     assert (
         cm._expires_detail(fake_bot, "<t:1:R>", "en")
-        == f"{Emojis.HOURGLASS} **Expiring:** <t:1:R>"
+        == f"{Emojis.HOURGLASS} **Expires:** <t:1:R>"
     )
 
 
@@ -475,7 +475,7 @@ async def test_remwarn_removes_only_guild_warning(
     interaction.followup.send.assert_awaited_once()
     card = interaction.followup.send.call_args.kwargs["view"].card
     assert "<@2>" in text(card)
-    assert "Warning #1" in text(card)
+    assert "warning #1" in text(card)
     async with db.get_session() as session:
         remaining = list(await session.scalars(select(Warn)))
 
