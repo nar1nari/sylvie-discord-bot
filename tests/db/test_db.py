@@ -56,6 +56,7 @@ async def test_get_guild_settings_creates_row(db_config: Config) -> None:
         assert again.guild_id == 123
         assert again.birthday_notifications_enabled is False
         assert again.ai_channel_ids == []
+        assert again.ai_prompt_overrides == {}
 
 
 async def test_ai_api_key_is_encrypted_at_rest(db_config: Config) -> None:

@@ -5,7 +5,8 @@ from typing import TYPE_CHECKING
 import discord
 
 from sylvie import db
-from sylvie.bot.ui import embeds
+from sylvie.bot.ui import components
+from sylvie.bot.ui.views.base import send_card
 
 from .base import BaseModal
 
@@ -80,9 +81,13 @@ class BirthdaySettingsModal(BaseModal):
             settings.birthday_notifications_enabled = enabled
             settings.birthday_channel_id = channel_id
 
-        description = self.bot.t(
-            "commands.settings.birthday.success", locale=self.locale
-        )
-        await interaction.response.send_message(
-            embed=embeds.success(description=description), ephemeral=True
+        await send_card(
+            interaction,
+            components.settings.birthday_saved_card(
+                self.bot,
+                enabled,
+                channel_id,
+                self.locale,
+            ),
+            ephemeral=True,
         )

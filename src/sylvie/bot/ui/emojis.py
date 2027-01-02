@@ -65,6 +65,7 @@ class Emojis(EmojiRegistry):
     MUSIC = AppEmoji("🎵")
     CAKE = AppEmoji("🎂")
     LAW = AppEmoji("⚖️")
+    SETTINGS = AppEmoji("⚙️")
 
     WARNING = AppEmoji("⚠️")
     SUCCESS = AppEmoji("✅")
@@ -75,6 +76,7 @@ class Emojis(EmojiRegistry):
     FORWARD = AppEmoji("⏩")
     REWIND = AppEmoji("⏪")
     SHUFFLE = AppEmoji("🔀")
+    SKIP = AppEmoji("⏭️")
 
     HELP = AppEmoji("❔")
     CODE = AppEmoji("💻")
@@ -86,6 +88,13 @@ class Emojis(EmojiRegistry):
     MUSIC_RECORD = AppEmoji("🪩")
     AVATAR = AppEmoji("👤")
     STOPWATCH = AppEmoji("⏱️")
+    CALENDAR = AppEmoji("📅")
+    HOURGLASS = AppEmoji("⏳")
+    BROOM = AppEmoji("🧹")
+    GIFT = AppEmoji("🎁")
+    DOOR_OPEN = AppEmoji("🚪")
+    MUTE = AppEmoji("🔇")
+    MICROPHONE = AppEmoji("🎤")
 
     SYLV_HAPPY = AppEmoji("😄")
     SYLV_SAD = AppEmoji("😭")

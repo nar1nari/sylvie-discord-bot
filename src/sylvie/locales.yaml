@@ -4,7 +4,7 @@ commands:
       en: clear
       ru: очистить
     description:
-      en: Delete the latest messages in the channel
+      en: Delete recent messages in this channel
       ru: Удалить последние сообщения в канале
     params:
       amount:
@@ -12,11 +12,270 @@ commands:
           en: amount
           ru: количество
         description:
-          en: Number of messages to delete
-          ru: Количество сообщений для удаления
+          en: How many messages to delete
+          ru: Сколько сообщений удалить
+      reason:
+        name:
+          en: reason
+          ru: причина
+        description:
+          en: Reason for message deletion
+          ru: Причина удаления сообщений
     deleted:
       en: "{amount} messages deleted."
       ru: "Удалено {amount} сообщений."
+  kick:
+    name:
+      en: kick
+      ru: кик
+    description:
+      en: Kick a member from the server
+      ru: Кикнуть участника с сервера
+    params:
+      member:
+        name:
+          en: member
+          ru: участник
+        description:
+          en: Member to kick
+          ru: Участник, которого нужно кикнуть
+      reason:
+        name:
+          en: reason
+          ru: причина
+        description:
+          en: Reason for the kick
+          ru: Причина кика
+    title:
+      en: Member kicked
+      ru: Участник кикнут
+    desc:
+      en: Kicked {member} from the server.
+      ru: Кикнула {member} с сервера.
+  ban:
+    name:
+      en: ban
+      ru: бан
+    description:
+      en: Ban a member from the server
+      ru: Забанить участника на сервере
+    params:
+      member:
+        name:
+          en: member
+          ru: участник
+        description:
+          en: Member to ban
+          ru: Участник, которого нужно забанить
+      duration:
+        name:
+          en: duration
+          ru: длительность
+        description:
+          en: "Ban duration, e.g. 1d or 2h30m. Empty = permanent"
+          ru: "Длительность бана, например 1d или 2h30m. Пусто = навсегда"
+      reason:
+        name:
+          en: reason
+          ru: причина
+        description:
+          en: Reason for the ban
+          ru: Причина бана
+    title:
+      en: Member banned
+      ru: Участник забанен
+    desc:
+      en: Banned {member} from the server.
+      ru: Забанила {member} на сервере.
+  unban:
+    name:
+      en: unban
+      ru: разбан
+    description:
+      en: Unban a member from the server
+      ru: Разбанить участника на сервере
+    params:
+      member:
+        name:
+          en: member
+          ru: участник
+        description:
+          en: Banned member to unban
+          ru: Забаненный участник, которого нужно разбанить
+      reason:
+        name:
+          en: reason
+          ru: причина
+        description:
+          en: Reason for the unban
+          ru: Причина разбана
+    title:
+      en: Member unbanned
+      ru: Участник разбанен
+    desc:
+      en: Unbanned {member}.
+      ru: Разбанила {member}.
+  mute:
+    name:
+      en: mute
+      ru: мут
+    description:
+      en: Time out a member
+      ru: Выдать участнику мут
+    params:
+      member:
+        name:
+          en: member
+          ru: участник
+        description:
+          en: Member to mute
+          ru: Участник, которому нужно выдать мут
+      duration:
+        name:
+          en: duration
+          ru: длительность
+        description:
+          en: "Mute duration, e.g. 10m or 2h. Maximum 28 days"
+          ru: "Длительность мута, например 10m или 2h. Максимум 28 дней"
+      reason:
+        name:
+          en: reason
+          ru: причина
+        description:
+          en: Reason for the mute
+          ru: Причина мута
+    title:
+      en: Member muted
+      ru: Мут выдан
+    desc:
+      en: Muted {member}.
+      ru: Выдала {member} мут.
+  unmute:
+    name:
+      en: unmute
+      ru: размут
+    description:
+      en: Remove a member's timeout
+      ru: Снять мут с участника
+    params:
+      member:
+        name:
+          en: member
+          ru: участник
+        description:
+          en: Member to unmute
+          ru: Участник, с которого нужно снять мут
+    title:
+      en: Member unmuted
+      ru: Мут снят
+    desc:
+      en: Unmuted {member}.
+      ru: Сняла мут с {member}.
+  warn:
+    name:
+      en: warn
+      ru: пред
+    description:
+      en: Warn a member
+      ru: Выдать участнику предупреждение
+    params:
+      member:
+        name:
+          en: member
+          ru: участник
+        description:
+          en: Member to warn
+          ru: Участник, которому нужно выдать предупреждение
+      duration:
+        name:
+          en: duration
+          ru: длительность
+        description:
+          en: "Warning duration, e.g. 7d. Empty = forever"
+          ru: "Срок действия предупреждения, например 7d. Пусто = навсегда"
+      reason:
+        name:
+          en: reason
+          ru: причина
+        description:
+          en: Reason for the warning
+          ru: Причина предупреждения
+    title:
+      en: Warning issued
+      ru: Предупреждение выдано
+    desc:
+      en: Gave {member} a warning.
+      ru: Выдала {member} предупреждение.
+  warns:
+    name:
+      en: warns
+      ru: преды
+    description:
+      en: Show a member's active warnings
+      ru: Показать активные предупреждения участника
+    params:
+      member:
+        name:
+          en: member
+          ru: участник
+        description:
+          en: Member whose warnings to show
+          ru: Участник, чьи предупреждения нужно показать
+    title:
+      en: Warnings for {user}
+      ru: Предупреждения {user}
+    item_title:
+      en: "**{index}. Warning #{id}**"
+      ru: "**{index}. Предупреждение #{id}**"
+    by:
+      en: "**By:** {moderator}"
+      ru: "**От:** {moderator}"
+    reason:
+      en: "**Reason:** {reason}"
+      ru: "**Причина:** {reason}"
+    added:
+      en: "**Added:** {created}"
+      ru: "**Добавлено:** {created}"
+    expires:
+      en: "**Expires:** {expires}"
+      ru: "**Срок действия:** {expires}"
+    forever:
+      en: never
+      ru: бессрочно
+    empty:
+      en: No active warnings.
+      ru: Активных предупреждений нет.
+  remwarn:
+    name:
+      en: remwarn
+      ru: снятьпред
+    description:
+      en: Remove a warning by number
+      ru: Снять предупреждение по номеру
+    params:
+      warn_id:
+        name:
+          en: warn_id
+          ru: номер
+        description:
+          en: Number of the warning to remove
+          ru: Номер предупреждения, которое нужно удалить
+    title:
+      en: Warning removed
+      ru: Предупреждение снято
+    desc:
+      en: "Removed warning #{id} from {user}."
+      ru: "Сняла предупреждение #{id} с {user}."
+  moderation:
+    no_reason:
+      en: No reason provided.
+      ru: Причина не указана.
+    reason:
+      en: "**Reason:** {reason}"
+      ru: "**Причина:** {reason}"
+    expires:
+      en: "**Expires:** {expires}"
+      ru: "**Срок действия:** {expires}"
   settings:
     name:
       en: settings
@@ -32,8 +291,20 @@ commands:
         en: Configure birthday notifications
         ru: Настроить уведомления о днях рождения
       success:
-        en: "Birthday settings have been saved."
+        en: "Birthday settings saved."
         ru: "Настройки дней рождения сохранены."
+      saved_title:
+        en: Birthday settings saved
+        ru: Настройки дней рождения сохранены
+      notifications_line:
+        en: "**Notifications:** {value}"
+        ru: "**Уведомления:** {value}"
+      channel_line:
+        en: "**Channel:** {channel}"
+        ru: "**Канал:** {channel}"
+      channel_none:
+        en: Not selected
+        ru: Не выбран
       title:
         en: Birthday notifications
         ru: Уведомления о днях рождения
@@ -47,11 +318,11 @@ commands:
         en: "No"
         ru: "Нет"
       channel_label:
-        en: Which channel should notifications be sent to
-        ru: В какой канал отправлять уведомления
+        en: Where should birthday notifications go?
+        ru: Куда отправлять уведомления о днях рождения?
       channel_hint:
         en: "Select a text channel for birthday greetings"
-        ru: "Выберите текстовый канал для поздравлений"
+        ru: "Выбери текстовый канал для поздравлений"
     ai:
       name:
         en: ai
@@ -65,16 +336,34 @@ commands:
           ru: модель
         description:
           en: Select the AI model to use
-          ru: Выбрать ИИ модель
+          ru: Выбрать ИИ-модель
         title:
-          en: AI Model settings
-          ru: Настройки ИИ модели
+          en: AI model settings
+          ru: Настройки ИИ-модели
         placeholder:
           en: "Empty = default model"
           ru: "Пусто = модель по умолчанию"
+        model_hint:
+          en: "OpenRouter models use owner/model, e.g. deepseek/deepseek-v4.1-flash"
+          ru: "Модели OpenRouter указываются как владелец/модель, например deepseek/deepseek-v4.1-flash"
         saved:
-          en: AI model settings have been saved.
-          ru: Настройки ИИ модели сохранены.
+          en: AI model settings saved.
+          ru: Настройки ИИ-модели сохранены.
+        saved_title:
+          en: AI model saved
+          ru: ИИ-модель сохранена
+        provider_line:
+          en: "**Provider:** {provider}"
+          ru: "**Провайдер:** {provider}"
+        model_line:
+          en: "**Model:** `{model}`"
+          ru: "**Модель:** `{model}`"
+        api_key_line:
+          en: "**API key:** {status}"
+          ru: "**API-ключ:** {status}"
+        api_key_saved:
+          en: saved
+          ru: сохранён
         provider:
           en: Provider
           ru: Провайдер
@@ -83,17 +372,64 @@ commands:
           ru: Модель
         api_key:
           en: API key
-          ru: API ключ
+          ru: API-ключ
+      customize:
+        name:
+          en: customize
+          ru: промпт
+        description:
+          en: Customize Sylvie's prompt for this server
+          ru: Настроить промпт Сильви для сервера
+        title:
+          en: Sylvie prompt customization
+          ru: Настройка промпта Сильви
+        placeholder:
+          en: "Empty = default"
+          ru: "Пусто = по умолчанию"
+        hint:
+          en: Leave empty to reset to defaults.
+          ru: Оставь пустым, чтобы сбросить настройки.
+        saved_title:
+          en: Prompt saved
+          ru: Промпт сохранён
+        saved_desc:
+          en: Sylvie will use the new prompt.
+          ru: Сильви будет использовать новый промпт.
+        blocks_count:
+          en: "**Customized blocks:** {count}/{total}"
+          ru: "**Изменённые блоки:** {count}/{total}"
+        no_changes:
+          en: All blocks use defaults.
+          ru: Все блоки по умолчанию.
+        blocks:
+          appearance:
+            en: Appearance
+            ru: Внешность
+          personality:
+            en: Personality
+            ru: Характер
+          likes_and_dislikes:
+            en: Likes and dislikes
+            ru: Что любит и не любит
+          speech_style:
+            en: Speech style
+            ru: Стиль речи
+          example_messages:
+            en: Example messages
+            ru: Примеры сообщений
       reset:
         name:
           en: reset
           ru: сбросить
         description:
-          en: Remove your AI token from the database
-          ru: Удалить ваш ИИ токен из базы данных
+          en: Reset the server's AI settings
+          ru: Сбросить настройки ИИ на сервере
+        title:
+          en: AI settings reset
+          ru: Настройки ИИ сброшены
         desc:
-          en: Your token has been removed from the database.
-          ru: Ваш токен удалён из базы данных.
+          en: Provider, model, and API key were cleared.
+          ru: Провайдер, модель и API-ключ сброшены.
       access:
         name:
           en: access
@@ -106,11 +442,11 @@ commands:
           ru: Настройки доступа к ИИ
         desc:
           en: |-
-            Select the channels and roles that will have access to AI.
-            If nothing is selected, everyone can access AI features.
+            Pick which channels and roles can use AI.
+            If nothing is selected, everyone can use it.
           ru: |-
-            Выберите каналы и роли, имеющие доступ к ИИ.
-            Без выбора доступ к ИИ функциям могут получить все участники.
+            Выбери каналы и роли, которым доступен ИИ.
+            Если ничего не выбрано, ИИ доступен всем.
         channels:
           en: Channels
           ru: Каналы
@@ -125,11 +461,14 @@ commands:
       en: Pong!
       ru: Понг!
     description:
-      en: Check the latency of my responses
-      ru: Проверить задержку моих ответов
-    pinging:
-      en: "Pinging, don't rush me..."
-      ru: "Пингую, не торопи..."
+      en: Check my response time
+      ru: Проверить, как быстро я отвечаю
+    pinging_title:
+      en: Pinging
+      ru: Пингую
+    pinging_desc:
+      en: "Don't rush me..."
+      ru: "Не торопи..."
   cat:
     name:
       en: cat
@@ -137,6 +476,16 @@ commands:
     description:
       en: Send an image of a cat
       ru: Отправить картинку с котиком
+    footer:
+      en: "ID: {id}\twidth: {width}\theight: {height}"
+      ru: "ID: {id}\tширина: {width}\tвысота: {height}"
+  dog:
+    name:
+      en: dog
+      ru: собака
+    description:
+      en: Send an image of a dog
+      ru: Отправить картинку с собачкой
     footer:
       en: "ID: {id}\twidth: {width}\theight: {height}"
       ru: "ID: {id}\tширина: {width}\tвысота: {height}"
@@ -154,7 +503,7 @@ commands:
           ru: сторона
         description:
           en: Pick a side
-          ru: Выберите сторону
+          ru: Выбери сторону
     heads:
       en: Heads
       ru: Орёл
@@ -165,11 +514,11 @@ commands:
       en: "Fine, you got it!"
       ru: "Ладно, твоя взяла!"
     wrong:
-      en: "Nope! Сalled it wrong."
-      ru: "Мимо! Не угадал."
+      en: "Nope! Wrong call."
+      ru: "Мимо! Не повезло."
     msg:
-      en: "You chose `{side}`… Coin says `{correct}`!"
-      ru: "Ты выбрал `{side}`… А монетка говорит `{correct}`!"
+      en: "You picked `{side}`… and the coin says `{correct}`!"
+      ru: "Твой выбор — `{side}`… А монетка говорит: `{correct}`!"
   safebooru:
     name:
       en: safebooru
@@ -184,7 +533,7 @@ commands:
           ru: теги
         description:
           en: Tags separated by spaces
-          ru: Теги, разделённые пробелом
+          ru: Теги через пробел
     source:
       en: Source
       ru: Источник
@@ -204,22 +553,22 @@ commands:
       ru: Плыть
     swim:
       en: You are swimming
-      ru: Вы плывете
+      ru: Вы плывёте
   rp:
     name:
       en: rp
       ru: рп
     description:
-      en: RolePlay commands
-      ru: Команды RolePlay
+      en: Roleplay commands
+      ru: Ролевые команды
     params:
       target:
         name:
           en: member
           ru: участник
         description:
-          en: Member you want to perform the action with
-          ru: Участник, с которым вы хотите совершить действие
+          en: Member to do this with
+          ru: Участник, с которым это сделать
     hug:
       name:
         en: hug
@@ -294,17 +643,17 @@ commands:
       en: Available commands
       ru: Доступные команды
     select_category:
-      en: Select Category
-      ru: Выберите категорию
+      en: Select a category
+      ru: Выбери категорию
     category_title:
-      en: "{category_name} Category Commands"
+      en: "{category_name} commands"
       ru: "Команды категории «{category_name}»"
     category_footer:
       en: "Page {page} of {total_pages}  •  Total commands: {total}"
       ru: "Страница {page} из {total_pages}  •  Всего команд: {total}"
     select_command:
-      en: Select Command
-      ru: Выберите команду
+      en: Select a command
+      ru: Выбери команду
     command_title:
       en: Command “{command}”
       ru: Команда «{command}»
@@ -319,19 +668,19 @@ commands:
       ru: Параметры
     aliases:
       en: Aliases
-      ru: Алиасы
+      ru: Синонимы
     restrictions:
       en: Restrictions
       ru: Ограничения
     guild_only:
-      en: Only for guilds
+      en: Server only
       ru: Только на серверах
     permissions:
-      en: Permissions **{permissions}** required
-      ru: Необходимы права **{permissions}**
+      en: "Requires permissions: **{permissions}**"
+      ru: "Нужны права: **{permissions}**"
     nsfw_only:
-      en: NSFW channels only
-      ru: Только NSFW-каналы
+      en: Only in NSFW channels
+      ru: Только в NSFW-каналах
     all_categories:
       en: All categories
       ru: Все категории
@@ -366,8 +715,8 @@ commands:
           en: fact
           ru: факт
         description:
-          en: ID to view a specific fact
-          ru: ID конкретного факта
+          en: Fact ID to view
+          ru: ID факта для просмотра
     empty:
       en: Nothing here.
       ru: Ничего нет.
@@ -399,17 +748,17 @@ commands:
           en: facts
           ru: факты
         description:
-          en: Fact numbers to be deleted separated by spaces
-          ru: Номера фактов для удаления, разделённые пробелом
+          en: Fact numbers to delete, separated by spaces
+          ru: Номера фактов для удаления через пробел
     title:
       en: Forgotten
       ru: Забыто
     removed:
-      en: "Wiped from my head: `{removed}`. "
-      ru: "Выкинула из головы: `{removed}`. "
+      en: "Removed from my memory: **{removed}**."
+      ru: "Выкинула из головы: **{removed}**."
     not_found:
-      en: "Never had these: `{invalid_ids}`."
-      ru: "Такого у меня и не было: `{invalid_ids}`."
+      en: "I don't remember these: `{invalid_ids}`."
+      ru: "Не помню такого: `{invalid_ids}`."
   music:
     name:
       en: music
@@ -422,8 +771,8 @@ commands:
         en: play
         ru: play
       description:
-        en: Play music in the voice channel
-        ru: Играть музыку в голосовом канале
+        en: Play music in your voice channel
+        ru: Включить музыку в голосовом канале
       params:
         url:
           name:
@@ -440,13 +789,16 @@ commands:
         ru: Длительность
       requested_by:
         en: "Requested by: {user}"
-        ru: "Запросил: {user}"
+        ru: "Запросил(а): {user}"
       single_desc:
         en: Track added to queue.
         ru: Трек добавлен в очередь.
+      playlist_title:
+        en: Playlist added
+        ru: Плейлист добавлен
       playlist_desc:
-        en: "{count} tracks from the playlist have been added to the queue."
-        ru: "В очередь добавлено {count} треков из плейлиста."
+        en: "Added {count} tracks from the playlist to the queue."
+        ru: "Добавила {count} треков из плейлиста в очередь."
     queue:
       name:
         en: queue
@@ -464,8 +816,8 @@ commands:
         en: Upcoming
         ru: В очереди
       empty:
-        en: "Queue's empty. Dead silence"
-        ru: "Очередь пуста. Тишина"
+        en: "Queue's empty. Dead silence."
+        ru: "Очередь пуста. Тишина."
       page_footer:
         en: "{page}/{total}"
         ru: "{page}/{total}"
@@ -480,11 +832,14 @@ commands:
             ru: количество
           description:
             en: Number of tracks to skip
-            ru: Количество треков для пропуска
+            ru: Сколько треков пропустить
       description:
         en: Skip tracks
         ru: Пропустить треки
-      skipped:
+      title:
+        en: Skipped tracks
+        ru: Треки пропущены
+      desc:
         en: "{amount} tracks skipped."
         ru: "Пропущено {amount} треков."
     shuffle:
@@ -492,31 +847,38 @@ commands:
         en: shuffle
         ru: перемешать
       description:
-        en: Shuffle upcoming tracks in the queue
-        ru: Перемешать следующие треки в очереди
+        en: Shuffle the queue
+        ru: Перемешать очередь
       title:
-        en: Tracks are shuffled
-        ru: Треки перемешаны
+        en: Queue shuffled
+        ru: Очередь перемешана
       desc:
         en: "Shuffled {count} upcoming tracks."
-        ru: "Перемешано {count} следующих треков."
+        ru: "Перемешала {count} треков в очереди."
     stop:
       name:
         en: stop
         ru: остановить
       description:
-        en: Clear the queue and stop playing music
-        ru: Очистить очередь и перестать играть музыку
-      stopped:
-        en: "Queue wiped."
-        ru: "Очередь очищена."
+        en: Stop the music and clear the queue
+        ru: Остановить музыку и очистить очередь
+      title:
+        en: Music stopped
+        ru: Музыка остановлена
+      desc:
+        en: |-
+          Queue cleared.
+          I left the voice channel.
+        ru: |-
+          Очередь очищена.
+          Я вышла из голосового канала.
   birthday:
     name:
       en: birthday
       ru: др
     description:
-      en: Birthday settings commands
-      ru: Команды для настройки дней рождений
+      en: Birthday commands
+      ru: Команды для дней рождения
     set:
       name:
         en: set
@@ -530,25 +892,31 @@ commands:
             en: day
             ru: день
           description:
-            en: Day of birth
-            ru: День рождения
+            en: Day
+            ru: День
         month:
           name:
             en: month
             ru: месяц
           description:
-            en: Month of birth
-            ru: Месяц рождения
+            en: Month
+            ru: Месяц
         year:
           name:
             en: year
             ru: год
           description:
-            en: Year of birth
-            ru: Год рождения
+            en: Year
+            ru: Год
       success:
-        en: "The birthday information has been recorded: `{date}`."
-        ru: "Информация о дне рождения записана: `{date}`."
+        en: Birthday saved
+        ru: День рождения сохранён
+      date:
+        en: "Date: `{date}`"
+        ru: "Дата: `{date}`"
+      next:
+        en: "Next birthday: {when}"
+        ru: "Следующий день рождения: {when}"
     remove:
       name:
         en: remove
@@ -556,16 +924,19 @@ commands:
       description:
         en: Remove your birthday
         ru: Удалить свой день рождения
-      success:
-        en: "Your date of birth has been removed from the database."
-        ru: "Ваш день рождения удалён из базы данных."
+      title:
+        en: Birthday removed
+        ru: День рождения удалён
+      desc:
+        en: "Your birthday was removed."
+        ru: "Твой день рождения удалён."
     get:
       name:
         en: get
         ru: получить
       description:
-        en: Find out the user's birthday
-        ru: Узнать день рождения пользователя
+        en: Show a member's birthday
+        ru: Показать день рождения участника
       params:
         user:
           name:
@@ -578,18 +949,21 @@ commands:
         en: "{user}'s birthday"
         ru: "День рождения {user}"
       date:
-        en: "`{date}`"
-        ru: "`{date}`"
+        en: "Date of birth: `{date}`"
+        ru: "Дата рождения: `{date}`"
       turns:
         en: Will be {age} years old.
         ru: Исполнится {age} лет.
+      next:
+        en: "Next birthday: {when}"
+        ru: "Следующий день рождения: {when}"
     list:
       name:
         en: list
         ru: список
       description:
-        en: Get a list of birthdays
-        ru: Получить список дней рождения
+        en: Show all birthdays
+        ru: Показать список дней рождения
       title:
         en: List of birthdays
         ru: Список дней рождения
@@ -605,39 +979,39 @@ commands:
     notify:
       title:
         en: Happy Birthday!
-        ru: С Днём Рождения!
+        ru: С днём рождения!
       description:
-        en: "Happy Birthday, {user}!"
+        en: "Happy birthday, {user}!"
         ru: "С днём рождения, {user}!"
       turns:
-        en: "You're turning {age} this year!"
-        ru: "В этом году тебе {age}!"
+        en: "Today you turn {age}!"
+        ru: "Сегодня тебе исполняется {age}!"
 
 errors:
   title:
     en: Something went wrong
     ru: Что-то пошло не так
   missing_perms:
-    en: "You don't have the required permissions: **{perms}**."
-    ru: "У вас нет необходимых прав: **{perms}**."
+    en: "You need these permissions: **{perms}**."
+    ru: "Нужны права: **{perms}**."
   bot_missing_perms:
-    en: "I don't have the necessary permissions: **{perms}**."
-    ru: "У меня нет необходимых прав: **{perms}**."
+    en: "I'm missing permissions: **{perms}**."
+    ru: "Мне не хватает прав: **{perms}**."
   cooldown:
     en: "Slow down. Try again in **{retry_after}s**."
-    ru: "Притормозите. Попробуйте через **{retry_after}с**."
+    ru: "Притормози. Попробуй снова через **{retry_after}с**."
   not_owner:
-    en: "Only my owner gets to do that."
+    en: "Only my owner can do that."
     ru: "Это может только мой владелец."
   no_dm:
-    en: "This command is not available in DM."
-    ru: "Эта команда не доступна в ЛС."
+    en: "This command doesn't work in DMs."
+    ru: "Эта команда не работает в ЛС."
   member_not_found:
     en: "Member `{member}` isn't here."
     ru: "Участника `{member}` тут нет."
   user_not_found:
     en: "No idea who `{user}` is."
-    ru: "Понятия не имею, кто такой `{user}`."
+    ru: "Не знаю, кто это: `{user}`."
   channel_not_found:
     en: "Can't find channel `{channel}`."
     ru: "Не нашла канал `{channel}`."
@@ -645,38 +1019,53 @@ errors:
     en: "No role {role}."
     ru: "Роли {role} нет."
   bad_argument:
-    en: "**You entered something wrong**: `{argument}`"
-    ru: "**Вы ввели что-то не так**: `{argument}`"
+    en: "**Invalid argument:** `{argument}`"
+    ru: "**Неверный аргумент:** `{argument}`"
   missing_arg:
-    en: "You forgot `{argument}`."
-    ru: "Вы забыли `{argument}`."
+    en: "Missing argument: `{argument}`."
+    ru: "Не хватает аргумента: `{argument}`."
   check_failure:
-    en: "You do not have access to this interaction."
-    ru: "У вас нет доступа к этому взаимодействию."
+    en: "You don't have access to this."
+    ru: "У тебя нет доступа."
   not_found:
     en: "That command is gone. Try `/help`."
-    ru: "Такой команды больше нет. Попробуйте `/help`."
+    ru: "Такой команды больше нет. Попробуй `/помощь`."
   unexpected:
     en: "Something went wrong. Try again later."
     ru: "Что-то пошло не так. Попробуй позже."
   nsfw_only:
     en: "This command is only available in NSFW channels."
-    ru: "Эта команда доступна только в NSFW каналах."
+    ru: "Эта команда доступна только в NSFW-каналах."
   invalid_range:
-    en: "**Out of range.** Allowed range: `{min} to {max}`."
-    ru: "**Мимо допустимого диапазона.** Допустимый диапазон: `{min} – {max}`."
+    en: "Pick a number from `{min}` to `{max}`."
+    ru: "Выбери число от `{min}` до `{max}`."
   clear_unsupported_channel:
-    en: I cannot clear the messages in this channel.
+    en: I can't clear messages in this channel.
     ru: Не могу очистить сообщения в этом канале.
+  invalid_duration:
+    en: "Invalid duration `{value}`. Try something like `10m`, `2h30m`, or `1d`."
+    ru: "Неверная длительность `{value}`. Попробуй, например, `10m`, `2h30m` или `1d`."
+  mute_too_long:
+    en: Mutes can last up to {days} days.
+    ru: Мут может длиться максимум {days} дней.
+  not_muted:
+    en: Member `{member}` isn't muted.
+    ru: Участник `{member}` не в муте.
+  not_banned:
+    en: Member `{member}` isn't banned.
+    ru: Участник `{member}` не забанен.
+  warn_not_found:
+    en: "Warning #{warn_id} not found."
+    ru: "Предупреждение #{warn_id} не найдено."
   booru_not_found:
     en: "Nothing with those tags."
     ru: "По этим тегам ничего нет."
   booru_blocked_tags:
-    en: "Remove the prohibited tags: `{tags}`."
-    ru: "Удалите запрещённые теги: `{tags}`."
+    en: "Remove these banned tags: `{tags}`."
+    ru: "Убери запрещённые теги: `{tags}`."
   fetch_fail:
-    en: "Unable to access. Please try again later."
-    ru: "Не удалось получить доступ. Попробуйте позже."
+    en: "Couldn't load that. Try again later."
+    ru: "Не удалось загрузить. Попробуй позже."
   http_not_found:
     en: "Not found."
     ru: "Не найдено."
@@ -691,31 +1080,31 @@ errors:
     ru: "Нет доступа."
   unknown_action:
     en: "Unknown roleplay action `{action}`."
-    ru: "Неизвестное действие roleplay `{action}`."
+    ru: "Неизвестное ролевое действие `{action}`."
   gif_not_found:
-    en: "No gifs for this action yet."
+    en: "No GIFs for this action yet."
     ru: "Для этого действия пока нет гифок."
   rp_need_target:
-    en: "Who are you doing this to? Pick someone."
-    ru: "На ком вы собираетесь это проделать? Выберите кого-нибудь."
+    en: "Who's the target? Pick someone."
+    ru: "С кем это сделать? Выбери кого-нибудь."
   no_voice_channel:
     en: "Join a voice channel first."
-    ru: "Сначала зайдите в голосовой канал."
+    ru: "Сначала зайди в голосовой канал."
   wrong_voice_channel:
-    en: "You need to be in the same voice channel as me"
-    ru: "Вам нужно быть в одном голосовом канале со мной"
+    en: "Join my voice channel."
+    ru: "Зайди в мой голосовой канал."
   not_playing:
-    en: "Nothing's playing. Add something with `music play`."
-    ru: "Ничего не играет. Добавьте что-нибудь через `музыка play`."
+    en: "Nothing's playing. Add something with `/music play`."
+    ru: "Ничего не играет. Добавь что-нибудь через `/музыка play`."
   music_source_not_allowed:
-    en: "That source isn't allowed. Use a supported music site or a direct audio link."
-    ru: "Этот источник запрещён. Используйте поддерживаемый музыкальный сайт или прямую ссылку на аудио."
+    en: "That source isn't supported. Try another music site or a direct audio link."
+    ru: "Этот источник не поддерживается. Попробуй другой музыкальный сайт или прямую ссылку на аудио."
   search_failed:
-    en: "Couldn't load that link. Try later or another source."
-    ru: "Не удалось загрузить ссылку. Попробуйте позже или другой источник."
+    en: "Couldn't load that link. Try again later or use another source."
+    ru: "Не удалось загрузить ссылку. Попробуй позже или используй другой источник."
   nothing_found:
-    en: "Couldn't load anything from that link. Try another source."
-    ru: "По этой ссылке ничего не удалось загрузить. Попробуйте другой источник."
+    en: "Couldn't find anything at that link. Try another source."
+    ru: "По этой ссылке ничего не нашлось. Попробуй другой источник."
   nothing_playing:
     en: "Nothing's playing."
     ru: "Ничего не играет."
@@ -723,7 +1112,7 @@ errors:
     en: "Queue's empty."
     ru: "Очередь пуста."
   invalid_skip_amount:
-    en: "Has to be more than zero."
+    en: "Number must be greater than zero."
     ru: "Число должно быть больше нуля."
   track_failed:
     en: "Couldn't load **{title}**."
@@ -732,8 +1121,8 @@ errors:
     en: "That's not a real date."
     ru: "Такой даты не бывает."
   birthday_invalid_year:
-    en: "That year doesn't work. Try a real one."
-    ru: "Такой год не подходит. Введите корректный год."
+    en: "That's not a valid year."
+    ru: "Такой год не подходит."
   birthday_not_set:
     en: "No birthday set."
     ru: "День рождения не указан."
@@ -748,46 +1137,59 @@ errors:
     ru: "Факта `{fact_id}` нет. Всего фактов: `{facts}`."
   facts_wrong_format:
     en: "Separate numbers with spaces, like `1 3 5`."
-    ru: "Разделите номера пробелом, например `1 3 5`."
+    ru: "Числа через пробел, например `1 3 5`."
   facts_dont_exist:
-    en: "None of these exist: `{invalid_ids}`."
-    ru: "Ничего из этого нет: `{invalid_ids}`."
+    en: "No such facts: `{invalid_ids}`."
+    ru: "Таких фактов нет: `{invalid_ids}`."
   llm_unavailable:
     en: "My brain's offline. Try again later."
-    ru: "Голова не работает. Попробуйте позже."
+    ru: "Мозг офлайн. Попробуй позже."
   ai_not_configured:
     en: |-
-      No AI model has been selected.
-      Please ask an Administrator to configure the model via `/settings ai model`.
+      No AI model is set up yet.
+      Ask an admin to configure one with `/settings ai model`.
     ru: |-
-      Не выбрана ИИ модель.
-      Попросите Администратора настроить модель через `/settings ai model`.
+      ИИ-модель ещё не настроена.
+      Попроси администратора настроить её через `/настройки ии модель`.
   ai_not_allowed:
     en: You don't have access to AI in this channel.
     ru: У тебя нет доступа к ИИ в этом канале.
   ai_no_vision:
-    en: Current AI ​​model does not recognize images.
-    ru: Текущая ИИ модель не распознаёт изображения.
+    en: This AI model doesn't support images.
+    ru: Эта ИИ-модель не поддерживает изображения.
   ai_no_pdf:
-    en: Current AI ​​model does not recognize PDF.
-    ru: Текущая ИИ модель не распознаёт PDF.
+    en: This AI model doesn't support PDFs.
+    ru: Эта ИИ-модель не поддерживает PDF.
   ai_no_tools:
-    en: The current AI model does not support tools.
-    ru: Текущая ИИ модель не поддерживает инструменты.
+    en: This AI model doesn't support tools.
+    ru: Эта ИИ-модель не поддерживает инструменты.
   ai_bad_key:
     en: |-
-      The token being used is no longer working.
-      Please ask the administrator to set the token via `/settings ai model`.
+      The API key isn't working anymore.
+      Ask an admin to update it with `/settings ai model`.
     ru: |-
-      Используемый токен больше не работает.
-      Попросите Администратора установить токен через `/settings ai model`.
+      API-ключ больше не работает.
+      Попроси администратора обновить его через `/настройки ии модель`.
   ai_bad_model:
     en: |-
-      The AI ​​model currently in use is no longer working.
-      Please ask an administrator to set up a model via `/settings ai model`.
+      The AI model isn't working anymore.
+      Ask an admin to choose another one with `/settings ai model`.
     ru: |-
-      Используемая ИИ модель больше не работает.
-      Попросите Администратора установить модель через `/settings ai model`.
+      ИИ-модель больше не работает.
+      Попроси администратора выбрать другую через `/настройки ии модель`.
+  mod_self:
+    en: You can't do that to yourself.
+    ru: С собой так нельзя.
+  mod_owner:
+    en: You can't do that to the server owner.
+    ru: С владельцем сервера так нельзя.
+  mod_me:
+    en: You can't do that to me.
+    ru: Со мной так нельзя.
+  mod_role_greater:
+    en: You can't do that to a member with a higher role than yours.
+    ru: Нельзя так сделать с участником, у которого роль выше твоей.
+
 web:
   meta:
     title:

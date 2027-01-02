@@ -1992,7 +1992,7 @@ wheels = [
 
 [[package]]
 name = "sylvie-discord-bot"
-version = "0.1.0"
+version = "0.1.1"
 source = { editable = "." }
 dependencies = [
     { name = "aiosqlite" },
@@ -2007,6 +2007,7 @@ dependencies = [
     { name = "python-dotenv" },
     { name = "pyyaml" },
     { name = "sqlalchemy", extra = ["asyncio"] },
+    { name = "timelength" },
     { name = "uvicorn" },
     { name = "yt-dlp" },
 ]
@@ -2036,6 +2037,7 @@ requires-dist = [
     { name = "python-dotenv", specifier = ">=1.2.2" },
     { name = "pyyaml", specifier = ">=6.0.3" },
     { name = "sqlalchemy", extras = ["asyncio"], specifier = ">=2.1.9" },
+    { name = "timelength", specifier = ">=3.0.4" },
     { name = "uvicorn", specifier = ">=0.34.0" },
     { name = "yt-dlp", specifier = ">=2026.7.4" },
 ]
@@ -2089,6 +2091,15 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/4e/f6/80760e98a08e6649d2d68afb6035af713121dfb615acce8c4f73810ec438/tiktoken-0.14.0-cp315-cp315t-musllinux_1_2_aarch64.whl", hash = "sha256:86f66c85e796f5d05d5c4a60ec1d40cbfebc47a32464053528c797163fa9ab89", size = 1251479, upload-time = "2026-08-17T19:49:36.419Z" },
     { url = "https://files.pythonhosted.org/packages/c5/84/50966fb6918a0fb9b32721277e5342bf729a2d74350074d662fbedf9772e/tiktoken-0.14.0-cp315-cp315t-musllinux_1_2_x86_64.whl", hash = "sha256:149d97453c4c98c04b081d64a85e635921269b532710d6faf81e9e82b790e7d3", size = 1316673, upload-time = "2026-08-17T19:49:37.756Z" },
     { url = "https://files.pythonhosted.org/packages/35/5e/9b01afd037bfa22a0033963fa091e0f75b6fb15cd85bffb42ff86e697323/tiktoken-0.14.0-cp315-cp315t-win_amd64.whl", hash = "sha256:561e7580f84a79859af1ef6f676968e9030fcc3fe195700b15235bca64f009c9", size = 987929, upload-time = "2026-08-17T19:49:38.947Z" },
+]
+
+[[package]]
+name = "timelength"
+version = "3.0.4"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/b2/15/0202e062c7fb44421d80dd2f8add665a637f49a5b5492fd578b6a1a8bd5b/timelength-3.0.4.tar.gz", hash = "sha256:5b5b44928c9d8da91bcb92eacbc69873ccded50f635d0de42063ca0fef557967", size = 49506, upload-time = "2026-07-19T10:27:27.359Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/72/b6/f8a2b57dfba55c273e26602a5ff20c5f37a7051cc7a1356c3252712ff882/timelength-3.0.4-py3-none-any.whl", hash = "sha256:d163f2897e7ff64b538b560e147efc56a20d0e15319ad3502159147b42b795c7", size = 37928, upload-time = "2026-07-19T10:27:26.3Z" },
 ]
 
 [[package]]

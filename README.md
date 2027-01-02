@@ -3,7 +3,8 @@
 [![License: AGPL-3.0-or-later](https://img.shields.io/badge/license-AGPL--3.0--or--later-blue.svg)](LICENSE)
 
 Sylvie is a feature-rich Discord bot with moderation, music, birthdays, AI chat,
-fun commands, and roleplay actions. It is fully localized in English and Russian.
+fun commands, roleplay actions, and server configuration. It is fully localized
+in English and Russian.
 
 ## Add Sylvie to your server
 
@@ -15,16 +16,26 @@ Use `/help` to browse every command available in your server.
 
 - **AI chat** — talk to Sylvie with `/ask`; she remembers useful facts, and you
   can review or remove them with `/memory` and `/forget`. Server admins can
-  configure the provider, model, API key, and who gets access.
+  configure the provider, model, API key, and who gets access, customize
+  Sylvie's persona, appearance, preferences, and speech style with
+  `/settings ai customize`, or reset AI settings with `/settings ai reset`.
 - **Birthdays** — set your birthday, view upcoming birthdays, and let the bot
-  post greeting notifications in a channel chosen by your server admins.
+  post greeting notifications in a channel chosen by your server admins with
+  `/settings birthday`.
 - **Music** — play music in a voice channel with a queue, track skipping, and
   playback controls.
-- **Fun & images** — flip a coin, meet the cat command, swim, and fetch images
-  from Safebooru or Rule34.
+- **Fun & images** — flip a coin, meet the cat and dog commands, swim, and fetch
+  images from Safebooru or Rule34.
 - **Roleplay** — hug, kiss, bite, lick, pat, and sleep with GIFs served by the
   bot's API.
-- **Moderation** — clear messages and configure verious server settings.
+- **Moderation** — clear messages, kick, mute and unmute members, ban
+  temporarily or permanently, unban users, and issue, review, or remove
+  warnings with `/clear`, `/kick`, `/mute`, `/unmute`, `/ban`, `/unban`,
+  `/warn`, `/warns`, and `/remwarn`. Durations accept values like `10m`,
+  `2h30m`, or `7d`.
+- **Configuration** — tailor features of the bot for your server with
+  `/settings`: configure birthday notifications, the AI provider and model,
+  access rules, and the system prompt.
 - **Localization** — the bot is available in English and Russian.
 
 ## Report a bug

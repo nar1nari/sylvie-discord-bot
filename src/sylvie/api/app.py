@@ -16,6 +16,7 @@ from sylvie.db import close_db, init_db
 from sylvie.http import HTTPClient
 from sylvie.i18n import instance as catalog
 from sylvie.i18n.translator import Translator
+from sylvie.version import get_version
 
 
 def create_app(config: ApiConfig | None = None) -> FastAPI:
@@ -42,7 +43,7 @@ def create_app(config: ApiConfig | None = None) -> FastAPI:
 
     app = FastAPI(
         title="Sylvie API",
-        version="0.1.0",
+        version=get_version(),
         lifespan=lifespan,
     )
 

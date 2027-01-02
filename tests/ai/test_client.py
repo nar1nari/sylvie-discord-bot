@@ -113,13 +113,35 @@ def test_check_capabilities_missing(
     assert exc.value.code == code
 
 
+def test_check_capabilities_allows_unmapped_model(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    config = AIConfig("openrouter", "deepseek/deepseek-v4.1-flash", "key")
+
+    def unsupported(model: str) -> bool:
+        return False
+
+    for name in (
+        "supports_vision",
+        "supports_pdf_input",
+        "supports_function_calling",
+    ):
+        monkeypatch.setattr(client_module.litellm, name, unsupported)
+    monkeypatch.setattr(client_module, "_is_mapped", lambda model: False)
+
+    check_capabilities(config, images=True, pdf=True, tools=True)
+
+
+def test_check_capabilities_allows_unmapped_openrouter_model() -> None:
+    config = AIConfig("openrouter", "deepseek/deepseek-v4.1-flash", "key")
+
+    check_capabilities(config, images=True, pdf=False, tools=True)
+
+
 def test_check_capabilities_support_errors(monkeypatch: pytest.MonkeyPatch) -> None:
     def boom(model: str) -> bool:
         raise RuntimeError
 
     monkeypatch.setattr(client_module.litellm, "supports_vision", boom)
 
-    with pytest.raises(AIError) as exc:
-        check_capabilities(CONFIG, images=True, pdf=False, tools=False)
-
-    assert exc.value.code == "ai_no_vision"
+    check_capabilities(CONFIG, images=True, pdf=False, tools=False)

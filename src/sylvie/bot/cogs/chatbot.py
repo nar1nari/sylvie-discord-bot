@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-from importlib.resources import files
-from math import ceil
 from typing import TYPE_CHECKING, Any
 
 import discord
@@ -9,6 +7,7 @@ from discord import app_commands
 from discord.ext import commands
 
 from sylvie import db
+from sylvie.ai import prompts
 from sylvie.ai.agent import Agent
 from sylvie.ai.attachments import attachment_to_part
 from sylvie.ai.client import AIError
@@ -16,8 +15,9 @@ from sylvie.ai.memory import MemoryStore, create_remember_tool
 from sylvie.ai.providers import AIConfig
 from sylvie.bot.i18n import get_locale
 from sylvie.bot.i18n.loc_command import loc_command, loc_hybrid_command
-from sylvie.bot.ui import embeds
-from sylvie.bot.ui.views.paginator import PaginatorView
+from sylvie.bot.ui import components
+from sylvie.bot.ui.views.base import send_card
+from sylvie.bot.ui.views.paginator import send_pages
 from sylvie.db.models import GuildSettings
 from sylvie.exceptions import AppError
 
@@ -25,9 +25,7 @@ if TYPE_CHECKING:
     from sylvie.bot import Sylvie
 
 
-SYSTEM_PROMPT = (
-    files("sylvie").joinpath("prompts", "sylvie.md").read_text(encoding="utf-8")
-)
+DEFAULT_SYSTEM_PROMPT = prompts.render_prompt()
 
 
 def _text(text: str) -> dict[str, Any]:
@@ -63,14 +61,20 @@ class Chatbot(commands.Cog):
         self.bot = bot
         self.store = MemoryStore()
         self.agent = Agent(
-            system_prompt=SYSTEM_PROMPT,
+            system_prompt=DEFAULT_SYSTEM_PROMPT,
             tools=[create_remember_tool(self.store)],
             memory_provider=self.store.get_prompt_block,
+            memory_anchor="<task>",
         )
 
     async def _get_settings(self, guild_id: int) -> GuildSettings | None:
         async with db.session_factory() as session:
             return await session.get(GuildSettings, guild_id)
+
+    @staticmethod
+    def _system_prompt(settings: GuildSettings | None) -> str:
+        overrides = settings.ai_prompt_overrides if settings is not None else None
+        return prompts.render_prompt(overrides)
 
     @staticmethod
     def _config_from(s: GuildSettings | None) -> AIConfig | None:
@@ -106,10 +110,14 @@ class Chatbot(commands.Cog):
         ):
             raise AppError("ai_not_allowed")
 
-    async def _chat(self, ctx_or_msg, config: AIConfig, prompt) -> str:
+    async def _chat(
+        self, ctx_or_msg, config: AIConfig, prompt, system_prompt: str
+    ) -> str:
         session_id = self._build_session_id(ctx_or_msg.guild, ctx_or_msg.channel)
         try:
-            return await self.agent.chat(session_id, config, prompt)
+            return await self.agent.chat(
+                session_id, config, prompt, system_prompt=system_prompt
+            )
         except AIError as e:
             raise AppError(e.code) from e
 
@@ -219,7 +227,9 @@ class Chatbot(commands.Cog):
             )
 
             async with message.channel.typing():
-                response = await self._chat(message, config, prompt)
+                response = await self._chat(
+                    message, config, prompt, self._system_prompt(settings)
+                )
         except AppError as error:
             await self.bot.error_handler.handle(message, error)
             return
@@ -254,7 +264,9 @@ class Chatbot(commands.Cog):
         )
 
         async with ctx.typing():
-            response = await self._chat(ctx, config, prompt)
+            response = await self._chat(
+                ctx, config, prompt, self._system_prompt(settings)
+            )
 
         await self._send_response(ctx, response, locale)
 
@@ -276,37 +288,30 @@ class Chatbot(commands.Cog):
         if fact_id is not None:
             if fact_id < 1 or fact_id > len(facts):
                 raise AppError("fact_not_found", fact_id=fact_id, facts=len(facts))
-            return await interaction.followup.send(
-                embed=embeds.chatbot.memory_fact(
+            return await send_card(
+                interaction,
+                components.chatbot.memory_fact_card(
                     fact_id, facts[fact_id - 1], self.bot, locale
                 ),
                 ephemeral=True,
             )
 
         if not facts:
-            return await interaction.followup.send(
-                embed=embeds.info(
-                    self.bot.t("commands.memory.empty", locale),
-                    self.bot.t("commands.memory.empty_desc", locale),
-                ),
+            return await send_card(
+                interaction,
+                components.chatbot.memory_empty_card(self.bot, locale),
                 ephemeral=True,
             )
 
         per_page = 10
-        pages_count = ceil(len(facts) / per_page)
-        pages = [
-            embeds.chatbot.memory_list(
-                facts, page, pages_count, per_page, self.bot, locale
-            )
-            for page in range(pages_count)
-        ]
-
-        if pages_count == 1:
-            return await interaction.followup.send(embed=pages[0], ephemeral=True)
-
-        view = PaginatorView(self.bot, pages, author_id=interaction.user.id)
-        await interaction.followup.send(embed=pages[0], view=view, ephemeral=True)
-        view.message = await interaction.original_response()
+        pages = components.chatbot.memory_pages(facts, per_page, self.bot, locale)
+        await send_pages(
+            interaction,
+            pages,
+            bot=self.bot,
+            author_id=interaction.user.id,
+            ephemeral=True,
+        )
 
     @loc_command()
     @app_commands.guild_only()
@@ -336,18 +341,14 @@ class Chatbot(commands.Cog):
                 "facts_dont_exist", invalid_ids=", ".join(map(str, invalid_ids))
             )
 
-        description = self.bot.t(
-            "commands.forget.removed", locale, removed=len(removed)
-        )
-        if invalid_ids:
-            description += self.bot.t(
-                "commands.forget.not_found",
+        await send_card(
+            interaction,
+            components.chatbot.forget_card(
+                self.bot,
+                len(removed),
+                invalid_ids,
                 locale,
-                invalid_ids=", ".join(map(str, invalid_ids)),
-            )
-
-        await interaction.response.send_message(
-            embed=embeds.info(self.bot.t("commands.forget.title", locale), description),
+            ),
             ephemeral=True,
         )
 

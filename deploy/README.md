@@ -129,8 +129,9 @@ Fresh database:
 uv run alembic upgrade head
 ```
 
-The baseline revision is `0001_initial` and matches the current models in
-`src/sylvie/db/models.py`.
+The baseline revision is `0001_initial`. Later revisions add AI prompt
+overrides (`0002_ai_prompt_overrides`), warnings, and scheduled unbans
+(`0003_moderation`); `alembic upgrade head` applies them in order.
 
 ### Existing production database (one-time stamp)
 

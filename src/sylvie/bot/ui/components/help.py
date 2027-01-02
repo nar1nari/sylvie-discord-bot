@@ -7,8 +7,10 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
-from sylvie.bot.ui import embeds
 from sylvie.bot.ui.emojis import Emojis
+
+from .card import Card
+from .pages import chunk_parts
 
 if TYPE_CHECKING:
     from sylvie.bot import Sylvie
@@ -17,13 +19,14 @@ ITEMS_PER_PAGE = 5
 
 CATEGORY_EMOJIS: dict[str, str] = {
     "fun": "party",
-    "info": "info",
+    "information": "info",
     "roleplay": "masks",
     "utilities": "utilities",
     "chatbot": "chatbot",
     "music": "music",
     "birthday": "cake",
     "moderation": "law",
+    "settings": "settings",
 }
 
 
@@ -124,31 +127,27 @@ async def collect_categories(
 
 
 def _chunks(parts: list[str], limit: int = 1024) -> list[str]:
-    chunks = [""]
-    for part in parts:
-        joined = f"{chunks[-1]}  {part}" if chunks[-1] else part
-        if len(joined) <= limit:
-            chunks[-1] = joined
-        else:
-            chunks.append(part)
-    return chunks
+    return chunk_parts(parts, limit)
 
 
-def main_embed(
-    bot: Sylvie, categories: list[HelpCategory], locale: str
-) -> discord.Embed:
-    embed = embeds.info(
-        title=bot.t("commands.help.main_title", locale),
+def main_card(bot: Sylvie, categories: list[HelpCategory], locale: str) -> Card:
+    card = Card(accent=discord.Colour.blue())
+    card.header(
+        None,
+        bot.t("commands.help.main_title", locale),
+        thumbnail=Emojis.url("help"),
     )
-    embed.set_thumbnail(url=Emojis.url("help"))
     for category in categories:
-        for i, value in enumerate(_chunks([c.mention for c in category.commands])):
-            embed.add_field(
-                name=f"{category.emoji} {category.name}" if i == 0 else "\u200b",
-                value=value,
-                inline=False,
-            )
-    return embed
+        chunks = _chunks([c.mention for c in category.commands])
+        blocks: list[str] = []
+        for i, value in enumerate(chunks):
+            if i == 0:
+                blocks.append(f"**{category.emoji} {category.name}**\n{value}")
+            else:
+                blocks.append(value)
+        card.divider()
+        card.text("\n".join(blocks))
+    return card
 
 
 def page_count(category: HelpCategory) -> int:
@@ -160,26 +159,26 @@ def page_commands(category: HelpCategory, page: int) -> list[HelpCommand]:
     return category.commands[start : start + ITEMS_PER_PAGE]
 
 
-def category_embed(
-    bot: Sylvie, category: HelpCategory, locale: str, page: int
-) -> discord.Embed:
+def category_card(bot: Sylvie, category: HelpCategory, locale: str, page: int) -> Card:
     lines = [
         f"{Emojis.ARROW_RIGHT} {c.mention}\n{c.description}"
         for c in page_commands(category, page)
     ]
-    embed = embeds.info(
-        title=bot.t(
+    card = Card(accent=discord.Colour.blue())
+    card.header(
+        None,
+        bot.t(
             "commands.help.category_title",
             locale,
             category_name=category.name,
         ),
-        description="\n\n".join(lines),
+        thumbnail=Emojis.url(category.emoji_key if category.emoji_key else "help"),
     )
-    embed.set_thumbnail(
-        url=Emojis.url(category.emoji_key if category.emoji_key else "help")
-    )
-    embed.set_footer(
-        text=bot.t(
+    card.divider()
+    card.text("\n\n".join(lines))
+    card.divider()
+    card.footer(
+        bot.t(
             "commands.help.category_footer",
             locale,
             page=page + 1,
@@ -187,16 +186,18 @@ def category_embed(
             total=len(category.commands),
         )
     )
-    return embed
+    return card
 
 
-def command_embed(bot: Sylvie, command: HelpCommand, locale: str) -> discord.Embed:
-    title = bot.t("commands.help.command_title", locale, command=command.name)
-    embed = embeds.info(
-        title=title,
-        description=f"{command.mention}\n{command.description}",
+def command_card(bot: Sylvie, command: HelpCommand, locale: str) -> Card:
+    card = Card(accent=discord.Colour.blue())
+    card.header(
+        None,
+        bot.t("commands.help.command_title", locale, command=command.name),
+        thumbnail=Emojis.url("help"),
     )
-    embed.set_thumbnail(url=Emojis.url("help"))
+    card.divider()
+    card.text(f"{command.mention}\n{command.description}")
 
     usage = [command.name]
     param_lines = []
@@ -205,17 +206,18 @@ def command_embed(bot: Sylvie, command: HelpCommand, locale: str) -> discord.Emb
         usage.append(bracket)
         param_lines.append(f"`{bracket}` — {description}")
 
-    embed.add_field(
-        name=f"{Emojis.CODE} {bot.t('commands.help.usage', locale)}",
-        value=f"```\n{' '.join(usage)}\n```",
-        inline=False,
+    card.divider()
+    card.text(
+        f"**{Emojis.CODE} {bot.t('commands.help.usage', locale)}**\n"
+        f"```\n{' '.join(usage)}\n```"
     )
     if param_lines:
-        embed.add_field(
-            name=f"{Emojis.SLIDER} {bot.t('commands.help.parameters', locale)}",
-            value="\n".join(param_lines)[:1024],
-            inline=False,
+        card.divider()
+        card.text(
+            f"**{Emojis.SLIDER} {bot.t('commands.help.parameters', locale)}**\n"
+            + "\n".join(param_lines)[:1024]
         )
+
     restrictions = []
     if command.nsfw:
         restrictions.append(bot.t("commands.help.nsfw_only", locale))
@@ -230,11 +232,12 @@ def command_embed(bot: Sylvie, command: HelpCommand, locale: str) -> discord.Emb
             bot.t("commands.help.permissions", locale, permissions=names)
         )
     if restrictions:
-        embed.add_field(
-            name=f"{Emojis.WARNING} {bot.t('commands.help.restrictions', locale)}",
-            value="\n".join(f"{Emojis.ARROW_RIGHT} {r}" for r in restrictions),
-            inline=False,
+        card.divider()
+        card.text(
+            f"**{Emojis.WARNING} {bot.t('commands.help.restrictions', locale)}**\n"
+            + "\n".join(f"{Emojis.ARROW_RIGHT} {r}" for r in restrictions)
         )
 
-    embed.set_footer(text=bot.t("commands.help.command_footer", locale))
-    return embed
+    card.divider()
+    card.footer(bot.t("commands.help.command_footer", locale))
+    return card

@@ -29,9 +29,11 @@ class Agent:
         max_tokens: int = 700,
         max_history_messages: int = DEFAULT_MAX_HISTORY_MESSAGES,
         max_tool_iterations: int = DEFAULT_MAX_TOOL_ITERATIONS,
+        memory_anchor: str | None = None,
     ):
         self._system_prompt = system_prompt
         self.memory_provider = memory_provider
+        self.memory_anchor = memory_anchor
         self.temperature = temperature
         self.max_tokens = max_tokens
         self.max_history_messages = max_history_messages
@@ -47,15 +49,28 @@ class Agent:
     def get_base_system_prompt(self) -> str:
         return self._system_prompt or ""
 
-    async def get_effective_system_prompt(self, session_id: str) -> str:
-        prompt = self.get_base_system_prompt()
+    async def get_effective_system_prompt(
+        self, session_id: str, base_prompt: str | None = None
+    ) -> str:
+        prompt = (
+            base_prompt if base_prompt is not None else self.get_base_system_prompt()
+        )
         if self.memory_provider is not None:
             extra = self.memory_provider(session_id)
             if inspect.isawaitable(extra):
                 extra = await extra
             if extra:
-                prompt += extra
+                prompt = self._insert_memory(prompt, extra)
         return prompt
+
+    def _insert_memory(self, prompt: str, extra: str) -> str:
+        if self.memory_anchor is not None:
+            index = prompt.find(self.memory_anchor)
+            if index != -1:
+                head = prompt[:index].rstrip("\n")
+                tail = prompt[index:]
+                return f"{head}\n\n{extra.strip()}\n\n{tail}"
+        return prompt + extra
 
     def set_system_prompt(self, text: str) -> None:
         self._system_prompt = text
@@ -97,6 +112,8 @@ class Agent:
         session_id: str,
         config: AIConfig,
         message: str | list[dict[str, Any]],
+        *,
+        system_prompt: str | None = None,
     ) -> str:
         types = {p["type"] for p in message} if isinstance(message, list) else set()
         check_capabilities(
@@ -113,7 +130,9 @@ class Agent:
             messages = [
                 {
                     "role": "system",
-                    "content": await self.get_effective_system_prompt(session_id),
+                    "content": await self.get_effective_system_prompt(
+                        session_id, system_prompt
+                    ),
                 },
                 *history,
             ]
